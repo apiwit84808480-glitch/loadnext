@@ -73,6 +73,18 @@ select{font-size:14px;appearance:none;padding:6px 34px 6px 12px;min-height:36px;
 .scroll{overflow:auto}table{border-collapse:collapse;width:100%;text-align:left;font-size:15px;white-space:nowrap}th,td{padding:14px 22px;border-top:1px solid var(--line)}th{background:#f9faff;color:#606b82;font-size:14px;font-weight:500}td{font-variant-numeric:tabular-nums}td button:hover{text-decoration:underline}td small{color:var(--soft);font-size:12px;display:block}.status:before{background:currentColor}.bar{display:inline-block;border-radius:10px;background:#eeeef4;width:85px;height:7px;margin-right:10px;overflow:hidden}.bar em{display:block;height:100%;border-radius:10px}footer{padding:20px 2px 35px;font-size:14px;color:var(--soft);gap:16px}footer button{color:var(--purple);white-space:nowrap}
 dialog{width:min(780px,94vw);border:0;border-radius:20px;color:inherit;max-height:90dvh;padding:0;box-shadow:0 20px 95px #1f23514d}dialog::backdrop{background:#171d3d69;backdrop-filter:blur(3px)}.dialoghead{position:sticky;top:0;background:white;padding:18px 24px;border-bottom:1px solid var(--line);z-index:1;gap:12px}.dialoghead button{font:27px Arial;background:#f4f5fa;width:36px;height:36px;border-radius:50%;flex-shrink:0}
 #body{padding:20px 24px 26px;line-height:1.6}#body p{margin:6px 0 12px;max-width:62ch}#body h3{font-size:16px;margin:22px 0 4px}#body h3:first-child{margin-top:0}#body table{margin:10px 0}#body td,#body th{padding:9px 10px;font-size:14px}#body .primary{margin-top:12px}#body ul,#body ol{padding-left:22px;margin:6px 0 10px;color:#454e68}#body li{margin:4px 0;max-width:62ch}#body a{color:var(--purple)}
+.companies{display:flex;flex-direction:column;align-items:flex-end;gap:6px;min-width:0}
+.copick{position:relative}#coBtn{min-height:43px;padding:8px 16px;font-size:15px}#coBtn small{font-weight:500;opacity:.85;font-size:13px;color:inherit}#coBtn:after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);transition:transform .15s}#coBtn[aria-expanded=true]:after{transform:translateY(2px) rotate(-135deg)}
+.comenu{position:absolute;right:0;top:calc(100% + 8px);z-index:1200;width:250px;display:grid;gap:8px;padding:10px;background:white;border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px #1f23513a}.comenu .co{width:100%;justify-content:flex-start}.comenu p{margin:0 4px;font-size:12px;color:var(--soft)}
+.co{min-height:40px;padding:7px 15px;border-radius:10px;background:var(--purple);color:white;font-size:15px;white-space:nowrap;box-shadow:0 3px 6px #6143ef24}.co:hover{color:white;background:#4d33d4}
+.co.flash{background:#ffd60a;color:#151515;box-shadow:0 3px 6px #0000001c}.co.flash:hover{background:#f5c800;color:#151515}
+.comenu .co[aria-pressed=true]{box-shadow:0 0 0 2px white,0 0 0 4px var(--purple)}.comenu .co.flash[aria-pressed=true]{box-shadow:0 0 0 2px white,0 0 0 4px #151515}.comenu .co[aria-pressed=true]:after{content:"✓";margin-left:auto}
+.co.add{background:white;color:var(--purple);border:1.5px dashed #a898ff;box-shadow:none}.co.add:hover{background:#f6f4ff;color:#4d33d4}
+.companies>small{font-size:13px;color:var(--soft);text-align:right;max-width:600px;padding:0 4px;line-height:1.45}.companies>small a{color:var(--purple)}.companies>small button{color:var(--purple);font-size:13px;text-decoration:underline}
+.form label{display:grid;gap:5px;margin:0 0 15px;font-size:15px;font-weight:600}.form label small{font-weight:400;color:var(--soft);font-size:13px}
+.form input:not([type=range]){height:44px;width:100%;border:1px solid #d3d9e5;border-radius:10px;padding:0 12px;font-size:16px;font-weight:400;cursor:text;background:white}.form input[type=range]{accent-color:var(--purple);width:100%}
+.form details{margin:0 0 12px}.form summary{cursor:pointer;font-weight:600;color:var(--purple);font-size:15px}.caps{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}.caps label{margin:0;font-weight:500;font-size:14px}
+.form .err{color:#c8324c!important;font-size:14px;min-height:22px;margin:0!important}.form .actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.form .actions .primary{margin:0}
 .lead{font-size:15px;color:var(--ink)!important}.note{font-size:13px!important}
 .highlight{padding:13px 16px;background:#f2efff;color:#4935af;border-radius:10px;margin:12px 0}.highlight.warn{background:#fff4e2;color:#8a4f00}.highlight b{font-size:17px}
 .plan{border:1px solid var(--line);border-radius:12px;margin-top:10px;padding:13px 16px}.plan.best{border-color:#7862f8;box-shadow:inset 0 0 0 .5px #7862f8;background:#fbfaff}.plan.unsafe{background:#fffafa}
@@ -90,7 +102,7 @@ dialog{width:min(780px,94vw);border:0;border-radius:20px;color:inherit;max-heigh
 @media(prefers-reduced-motion:reduce){.rl.on{animation:none}}
 @media(max-width:1280px){.case{display:none}}
 @media(max-width:1100px){.wrap{width:95%}.top{gap:20px}nav{gap:17px}.scenario{padding:17px 14px}.paneltop{padding:12px 15px}.metric{padding:15px}.spark{width:25%;bottom:34px}.workspace{grid-template-columns:minmax(0,1fr) 322px;gap:13px}.legend{gap:8px}.metric strong{font-size:28px}.timeline{padding:12px 14px;gap:12px}}
-@media(max-width:920px){.workspace{grid-template-columns:1fr;grid-template-areas:"net" "side" "table"}.scenario{position:static}#choices{grid-template-columns:1fr 1fr}.top{height:auto;flex-wrap:wrap;gap:4px;padding-top:12px}nav{order:3;width:100%;justify-content:space-between;height:50px}.spark{display:none}.metric small{max-width:none}.metricTitle{font-size:14px;gap:6px}.metric i{padding:5px}#metrics{gap:9px}.metric{padding:12px}.workspace{margin:12px 0}.facts{grid-template-columns:1fr 1fr}#map{height:560px}}
+@media(max-width:920px){.heading{flex-wrap:wrap}.companies{align-items:flex-start;width:100%}.comenu{right:auto;left:0}.companies>small{text-align:left}.workspace{grid-template-columns:1fr;grid-template-areas:"net" "side" "table"}.scenario{position:static}#choices{grid-template-columns:1fr 1fr}.top{height:auto;flex-wrap:wrap;gap:4px;padding-top:12px}nav{order:3;width:100%;justify-content:space-between;height:50px}.spark{display:none}.metric small{max-width:none}.metricTitle{font-size:14px;gap:6px}.metric i{padding:5px}#metrics{gap:9px}.metric{padding:12px}.workspace{margin:12px 0}.facts{grid-template-columns:1fr 1fr}#map{height:560px}}
 @media(max-width:680px){.full{display:none}.short{display:inline}.wrap{width:93%}.heading{margin:16px 0 12px}.heading p{font-size:14px}.brand{font-size:23px}.brand svg{width:32px}.demo{font-size:13px}nav{gap:5px}nav button{font-size:14px}nav i{display:none}#metrics{grid-template-columns:1fr 1fr}.metric strong{font-size:25px;margin:6px 0 0}.metric small{font-size:12px}.metricTitle{font-size:13px}.metricTitle i svg{width:16px;height:16px}.paneltop{flex-wrap:wrap}.legend{gap:10px;font-size:12px}h2{font-size:17px}#map{height:520px}
 .search{left:8px;top:8px;width:calc(100% - 64px)}.tools{right:8px;top:8px}.key{left:8px;bottom:8px;font-size:12px;max-width:calc(100% - 16px)}.hub .plate{font-size:12px;padding:2px 7px}
 .timeline{flex-wrap:wrap;gap:10px 12px;padding:10px 12px}.track{order:4;flex-basis:100%}#reset{margin-left:auto}#play,#reset{min-height:44px;min-width:0;padding:8px 13px}.key{bottom:28px}
@@ -101,10 +113,10 @@ dialog{width:min(780px,94vw);border:0;border-radius:20px;color:inherit;max-heigh
 <header><div class="wrap top">
 <div class="brand"><svg viewBox="0 0 40 40" width="39" height="39" aria-hidden="true"><path fill="#543bea" d="M2 11 20 1l18 10-18 10z"/><path fill="#8265fb" d="m2 16 18 10 18-10v7L20 33 2 23z"/><path fill="#4932d7" d="M2 27l18 10 18-10v4l-18 10L2 31z"/></svg>LoadNext<small>3.0</small></div>
 <nav><button class="active" id="home"><i data-icon="grid"></i><span class="full">ภาพรวมเครือข่าย</span><span class="short">ภาพรวม</span></button><button id="compare"><i data-icon="bars"></i>แผนรับมือ</button><button id="fleetNav"><i data-icon="truck"></i><span class="full">รถและเส้นทาง</span><span class="short">รถและถนน</span></button><button id="about"><i data-icon="info"></i><span class="full">รู้จัก LoadNext</span><span class="short">เกี่ยวกับ</span></button></nav>
-<span class="demo"><b></b> โหมดจำลอง<span class="case">&nbsp;· กรณีศึกษา Flash Express</span></span>
+<span class="demo"><b></b> โหมดจำลอง<span class="case" id="caseName">&nbsp;· ข้อมูล Flash Express</span></span>
 </div></header>
 <main class="wrap">
-<div class="heading"><div><h1>ศูนย์ควบคุมเครือข่ายพัสดุ</h1><p id="subtitle"></p></div></div>
+<div class="heading"><div><h1>ศูนย์ควบคุมเครือข่ายพัสดุ</h1><p id="subtitle"></p></div><div class="companies"><div class="copick"><button class="co" id="coBtn" aria-haspopup="true" aria-expanded="false" aria-controls="companies"></button><div class="comenu" id="companies" role="group" aria-label="เลือกข้อมูลบริษัทขนส่ง" hidden></div></div><small id="coNote"></small></div></div>
 <section id="metrics" aria-label="ตัวชี้วัด"></section>
 <div class="workspace">
 <section class="panel network">
@@ -131,7 +143,7 @@ dialog{width:min(780px,94vw);border:0;border-radius:20px;color:inherit;max-heigh
 </section>
 <section class="panel details"><div class="paneltop"><h2><i data-icon="hub"></i>สถานะศูนย์คัดแยก</h2><select id="sort" aria-label="เรียงลำดับ"><option value="load">ภาระงานสูงสุด</option><option value="risk">ตกรอบมากสุด</option><option value="name">ชื่อศูนย์ ก–ฮ</option></select></div>
 <div class="scroll"><table><thead><tr><th>ศูนย์คัดแยก</th><th>คัดได้ / ชม.</th><th>รอคัดตอนนี้</th><th>ภาระงาน</th><th>รถใช้ได้</th><th>ตกรอบทั้งคืน</th><th>สถานะ</th></tr></thead><tbody id="rows"></tbody></table></div></section></div>
-<footer><span>LoadNext 3.0 · กรณีศึกษาเครือข่ายแบบ Flash Express · ตัวเลขรายศูนย์ รถ และตารางเดินรถเป็นค่าประมาณ · ไม่ได้เกี่ยวข้องหรือได้รับการรับรองจาก Flash Express</span><button id="method">วิธีคำนวณและที่มาของข้อมูล</button></footer>
+<footer><span>LoadNext 3.0 · เดโมเพื่อการประกวด · ตัวเลขของแต่ละบริษัทเป็นค่าประมาณจากข่าวและสมมติฐาน · ไม่ได้เกี่ยวข้องหรือได้รับการรับรองจากบริษัทขนส่งใด</span><button id="method">วิธีคำนวณและที่มาของข้อมูล</button></footer>
 </main>
 <dialog id="modal" aria-labelledby="dialogTitle"><div class="dialoghead"><h2 id="dialogTitle"></h2><button id="close" aria-label="ปิด">×</button></div><div id="body"></div></dialog>
 <div id="notice" role="status"></div>
@@ -262,6 +274,31 @@ const HUBS = [
 ];
 const HUB = Object.fromEntries(HUBS.map((h) => [h.id, h]));
 const MAIN = "WNY";
+
+// the numbers above are the default network (Flash-style, about 2 million parcels a day).
+// A company profile rescales it: volume, sorting capacity and docks follow its parcels a
+// day, unless the profile sets a hub's capacity itself. The hub sites and truck timetable stay.
+const BASE_DAILY = 2000000;
+const BASE = HUBS.map((h) => ({ cap: h.cap, docks: h.docks, backlog: h.backlog, inflow: h.inflow.map((x) => [...x]),
+  waves: (h.waves || []).map((x) => [...x]), name: h.name, full: h.full }));
+let SPARE = 0.12;
+const autoCap = (id, daily = BASE_DAILY, capPct = 100) =>
+  Math.round((BASE[HUBS.findIndex((h) => h.id === id)].cap * (daily / BASE_DAILY) * (capPct / 100)) / 100) * 100;
+function setNetwork(p = {}) {
+  const daily = p.daily || BASE_DAILY, v = daily / BASE_DAILY;
+  HUBS.forEach((h, k) => {
+    const b = BASE[k];
+    h.cap = Math.max(500, Math.round(p.cap?.[h.id] || autoCap(h.id, daily, p.capPct ?? 100)));
+    h.docks = Math.max(2, Math.round(b.docks * v));
+    h.backlog = b.backlog * v;
+    h.inflow = b.inflow.map(([s, e, n]) => [s, e, n * v]);
+    h.waves = b.waves.map(([t, n]) => [t, n * v]);
+    h.name = p.names?.[h.id]?.name || b.name;
+    h.full = p.names?.[h.id]?.full || b.full;
+  });
+  SPARE = (p.spare ?? 12) / 100;
+  FLEET = null;
+}
 const DESTS = HUBS.map((h) => h.id);
 
 // what can go wrong tonight; road events close roads for a time window
@@ -403,7 +440,7 @@ function sortCap(h, scn, plan, t) {
   return m > 0 ? ((h.cap * STEP) / 60) * (m + boost) : 0;
 }
 
-// fleet: trucks planned for each departure on a normal night (+10%), and what each hub owns (+12% spare)
+// fleet: trucks planned for each departure on a normal night (+10%), and what each hub owns (+12% spare by default)
 let FLEET = null;
 function fleet() {
   if (!FLEET) {
@@ -415,7 +452,7 @@ function fleet() {
       const o = ((own[r.hub] ||= {})[r.truck] ||= { planned: 0, total: 0 });
       o.planned += plan[r.id];
     }
-    for (const h of Object.values(own)) for (const o of Object.values(h)) o.total = Math.ceil(o.planned * 1.12) + 1;
+    for (const h of Object.values(own)) for (const o of Object.values(h)) o.total = Math.ceil(o.planned * (1 + SPARE)) + 1;
     FLEET = { plan, own };
   }
   return FLEET;
@@ -809,7 +846,7 @@ function makePlans(scn, goal = "balance") {
   return { none, list, best: best.id, sortHot };
 }
 
-return { STEP, HORIZON, START, LOAD, SPEED, DISCOVER, TRANSFER_AT, RATES, PENALTY, NEXT, clock, drive, BOX_M3, FILL, TRUCKS, PLACES, ROADS, ROAD, HUBS, HUB, MAIN, CRISES, path, PLANNED, closedAt, trip, ROUNDS, ROUND, hop, latestCut, inflow, sorterHubs, outageHubs, stuckAt, SORTER_UNTIL, OUTAGE_UNTIL, startBacklog, sortCap, fleet, available, cutoff, simulate, score, harmed, makePlans };
+return { STEP, HORIZON, START, LOAD, SPEED, DISCOVER, TRANSFER_AT, RATES, PENALTY, NEXT, clock, drive, BOX_M3, FILL, TRUCKS, PLACES, ROADS, ROAD, HUBS, HUB, MAIN, BASE_DAILY, autoCap, setNetwork, CRISES, path, PLANNED, closedAt, trip, ROUNDS, ROUND, hop, latestCut, inflow, sorterHubs, outageHubs, stuckAt, SORTER_UNTIL, OUTAGE_UNTIL, startBacklog, sortCap, fleet, available, cutoff, simulate, score, harmed, makePlans };
 })();
 const M1 = (() => {
 // Thailand's 77 provinces for the LoadNext map: Thai name, ISO code, the provincial town (lat, lon),
@@ -990,7 +1027,7 @@ return { PROVINCES, shape };
 // LoadNext 3.0 page: the teammate's control-room design on top of the Flash-style network model,
 // drawn on a real map of Thailand's 77 provinces (Leaflet, boundaries embedded in geo.js).
 const { HUBS, HUB, ROADS, ROAD, PLACES, TRUCKS, ROUNDS, STEP, HORIZON, LOAD, RATES, clock, drive, path,
-  simulate, makePlans, available, fleet, sortCap, PENALTY, cutoff, startBacklog, inflow, stuckAt, SORTER_UNTIL, OUTAGE_UNTIL } = M0;
+  simulate, makePlans, available, fleet, sortCap, PENALTY, setNetwork, autoCap, MAIN, cutoff, startBacklog, inflow, stuckAt, SORTER_UNTIL, OUTAGE_UNTIL } = M0;
 const { PROVINCES, shape } = M1;
 
 const $ = (id) => document.getElementById(id);
@@ -1063,7 +1100,7 @@ const PLAN_INFO = {
   none: "คัดตามลำดับที่ของมาถึง ใช้คนและรถเท่าเดิม ถ้าถนนปิด คนขับจะรู้ตอนไปเจอแล้วค่อยอ้อม ใช้เป็นตัวตั้งเทียบกับแผนอื่น",
   D: "ไม่ต้องจ่ายเพิ่ม: คัดกล่องที่ใกล้หมดเวลาก่อน แจ้งทางเลี่ยงให้คนขับตั้งแต่ก่อนออกจากศูนย์ และเลื่อนเวลารถบางเที่ยว 10–20 นาทีให้ได้ของครบคัน",
   A: "เรียกคนเสริม 30% ที่ศูนย์ที่คัดไม่ทัน และเพิ่มรถทุกเที่ยวที่ของล้น ได้ผลเร็วและคิดง่าย แต่มักจ่ายมากเกินจำเป็น",
-  B: "ขนของที่ยังไม่คัดจากศูนย์ภูมิภาคที่หนักที่สุดไปช่วยคัดที่วังน้อย เป็นวิธีที่ใช้กันบ่อย แต่ตัดสินจากสถานการณ์ตอนนั้น จึงอาจทำให้วังน้อยล้นต่อ",
+  B: "ขนของที่ยังไม่คัดจากศูนย์ภูมิภาคที่หนักที่สุดไปช่วยคัดที่{main} เป็นวิธีที่ใช้กันบ่อย แต่ตัดสินจากสถานการณ์ตอนนั้น จึงอาจทำให้{main}ล้นต่อ",
   C: "LoadNext ลองผสมคนเสริม การย้ายงาน และรถเพิ่มรวม 60 แบบ จำลองทุกแบบทั้งคืน แล้วเลือกแบบที่คุ้มที่สุดตามเป้าหมาย",
 };
 const ORDER = ["none", "D", "A", "B", "C"];
@@ -1071,6 +1108,133 @@ const ORDER = ["none", "D", "A", "B", "C"];
 const DEFAULT = { on: ["sorter:BKK"], i: 18 };
 const S = { on: new Set(DEFAULT.on), surge: 0.4, custom: [], i: DEFAULT.i, goal: "balance", applied: null, none: null, res: null, plans: {}, scn: null, input: 0, area: null, view: { from: 0, to: HORIZON / STEP } };
 let timer = null, noticeTimer = null;
+
+// ---------- company: whose network the numbers describe ----------
+// Only Flash's daily volume is reported; the others are rough figures from market news,
+// marked as assumptions. Every company uses the same hub sites and truck timetable,
+// scaled to its parcels a day; "+ เพิ่มบริษัท" lets a carrier put in its own numbers.
+const esc = (t) => String(t).replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
+const NATION = ["Nation Thailand", "https://www.nationthailand.com/business/corporate/40050725"];
+const COMPANIES = [
+  { id: "flash", name: "Flash Express", daily: 2000000, flash: true,
+    basis: "ราว 2 ล้านชิ้น/วัน ตามที่มีรายงาน", src: [["Cainiao", "https://www.cainiao.com/en/4964.html"]] },
+  { id: "thp", name: "ไปรษณีย์ไทย", daily: 2500000,
+    basis: "สมมติ 2.5 ล้านชิ้น/วัน: ข่าวระบุว่าเป็นเจ้าตลาดอันดับ 1 แต่ไม่เปิดยอดรายวัน", src: [NATION] },
+  { id: "jt", name: "J&T Express", daily: 1500000,
+    basis: "สมมติ 1.5 ล้านชิ้น/วัน: ข่าวระบุว่า Flash เป็นอันดับ 2 และ J&T โตเร็วจาก TikTok แต่ไม่เปิดยอดของไทย", src: [NATION] },
+  { id: "kex", name: "KEX Express", daily: 1000000,
+    basis: "สมมติ 1 ล้านชิ้น/วัน: บริษัทเคยตั้งเป้า 1 ล้านชิ้น/วัน และระบุว่ารองรับได้ถึง 1.9 ล้าน",
+    src: [["Bangkok Post", "https://www.bangkokpost.com/business/1465354/kerry-plans-b1-8bn-to-boost-delivery-network"],
+      ["KEX", "https://th.kerryexpress.com/en/news/31478/kerry-express-wins-thailands-no-1-brand-for-4th-consecutive-year-by-a-landslide-proving-its-flawless-superiority-and-national-leadership-on-its-cheap-but-quality-services"]] },
+  { id: "spx", name: "SPX Express", daily: 1500000, basis: "สมมติ 1.5 ล้านชิ้น/วัน: ไม่พบยอดรายวันที่เปิดเผย", src: [] },
+];
+const STORE = "loadnext.companies", PICK = "loadnext.company";
+const store = {
+  get(k, dflt) { try { return JSON.parse(localStorage.getItem(k)) ?? dflt; } catch { return dflt; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } },
+};
+let saved = store.get(STORE, []).filter((c) => c && c.id && c.name && c.daily);
+const allCompanies = () => [...COMPANIES, ...saved];
+const companyOf = (id) => allCompanies().find((c) => c.id === id) || COMPANIES[0];
+S.company = companyOf(store.get(PICK, "flash")).id;
+
+function applyCompany() {
+  const c = companyOf(S.company);
+  const main = c.flash ? null : c.mainName || "ศูนย์หลัก";
+  setNetwork({ daily: c.daily, capPct: c.capPct, cap: c.cap, spare: c.spare,
+    names: main ? { [MAIN]: { name: main, full: `${main} (ศูนย์คัดแยกหลัก ตำแหน่งตามค่าตั้งต้น)` } } : {} });
+}
+// one button shows whose data is in use; it opens the list of companies
+function drawCompanies() {
+  const c = companyOf(S.company);
+  $("coBtn").className = `co${c.flash ? " flash" : ""}`;
+  $("coBtn").innerHTML = `<small>ข้อมูล</small>${esc(c.name)}`;
+  $("companies").innerHTML = `<p>เลือกบริษัทขนส่ง</p>` + allCompanies().map((x) =>
+    `<button class="co${x.flash ? " flash" : ""}" data-co="${x.id}" aria-pressed="${x.id === c.id}">${esc(x.name)}</button>`).join("") +
+    `<button class="co add" id="coAdd">+ เพิ่มบริษัท</button>`;
+  $("coNote").innerHTML = c.custom
+    ? `ตั้งค่าเอง: ${fmt(c.daily)} ชิ้น/วัน · กำลังคัด ${c.capPct ?? 100}% ของงาน · <button id="coEdit">แก้ไขหรือลบ</button>`
+    : `${c.basis}${c.src.length ? " · " + c.src.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join(", ") : ""}`;
+  $("caseName").textContent = ` · ข้อมูล ${c.name}`;
+  document.querySelectorAll("[data-co]").forEach((b) => (b.onclick = () => { coMenu(false); if (b.dataset.co !== S.company) useCompany(b.dataset.co); }));
+  $("coAdd").onclick = () => { coMenu(false); companyForm(null); };
+  if ($("coEdit")) $("coEdit").onclick = () => companyForm(c);
+}
+function coMenu(open) {
+  $("companies").hidden = !open;
+  $("coBtn").setAttribute("aria-expanded", open);
+  if (open) $("companies").querySelector("[aria-pressed=true]")?.focus();
+}
+$("coBtn").onclick = () => coMenu($("companies").hidden);
+document.addEventListener("click", (e) => { if (!$("companies").hidden && !e.target.closest(".copick")) coMenu(false); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("companies").hidden) { coMenu(false); $("coBtn").focus(); } });
+function useCompany(id, note) {
+  stop();
+  S.company = id;
+  store.set(PICK, id);
+  applyCompany();
+  recompute();
+  drawCompanies();
+  drawChoices();
+  render(true);
+  const c = companyOf(id);
+  toast(typeof note === "function" ? note() : note || `ใช้ข้อมูล ${c.name} · ${fmt(c.daily)} ชิ้น/วัน · คืนนี้ ${fmt(S.input)} กล่อง`);
+}
+
+function companyForm(edit) {
+  const from = edit || companyOf(S.company);
+  const capPct = edit?.capPct ?? 100;
+  const hubName = (h) => (h.id === MAIN ? "ศูนย์หลัก" : h.name);
+  modal(edit ? `แก้ไข ${edit.name}` : "เพิ่มบริษัทขนส่ง",
+    `<p class="lead">ใส่ตัวเลขของบริษัทคุณ แล้ว LoadNext จะจำลองเครือข่ายตามนี้ ช่องกำลังคัดรายศูนย์ที่เว้นว่างไว้ ระบบจะคิดให้จากปริมาณพัสดุ</p>` +
+    `<form class="form" id="coForm" novalidate>` +
+    `<label>ชื่อบริษัท<input id="fName" maxlength="30" autocomplete="off" placeholder="เช่น บริษัทของฉัน" value="${edit ? esc(edit.name) : ""}"></label>` +
+    `<label>พัสดุต่อวัน (ชิ้น)<input id="fDaily" type="number" inputmode="numeric" min="50000" max="20000000" step="10000" value="${from.daily}"><small>คืนหนึ่งจำลองราวหนึ่งในสามของยอดนี้</small></label>` +
+    `<label>กำลังคัดเทียบกับงาน <b id="fCapOut">${capPct}%</b><input id="fCap" type="range" min="60" max="160" step="5" value="${capPct}"><small>100% = ตึงพอ ๆ กับค่าตั้งต้นของเดโม ต่ำกว่านี้ศูนย์จะคัดไม่ค่อยทัน สูงกว่านี้มีกำลังเหลือ</small></label>` +
+    `<label>รถสำรอง (% ของรถประจำ)<input id="fSpare" type="number" inputmode="numeric" min="0" max="60" step="1" value="${edit?.spare ?? 12}"></label>` +
+    `<label>ชื่อศูนย์หลัก<input id="fMain" maxlength="20" autocomplete="off" value="${esc(edit?.mainName || "ศูนย์หลัก")}"><small>ศูนย์ที่ทุกภาคส่งของมารวมก่อนแยกออกไป</small></label>` +
+    `<details${edit?.cap && Object.keys(edit.cap).length ? " open" : ""}><summary>ตั้งกำลังคัดรายศูนย์เอง (กล่อง/ชม.)</summary><div class="caps">` +
+    HUBS.map((h) => `<label>${hubName(h)}<input type="number" inputmode="numeric" min="500" max="500000" step="500" data-cap="${h.id}" value="${edit?.cap?.[h.id] || ""}"></label>`).join("") +
+    `</div></details><p class="err" id="fErr" role="alert"></p>` +
+    `<div class="actions"><button class="primary" type="submit">${edit ? "บันทึกการแก้ไข" : "บันทึกและใช้บริษัทนี้"}</button>` +
+    (edit ? `<button class="secondary" type="button" id="fDel">ลบบริษัทนี้</button>` : "") + `</div></form>`);
+  const hint = () => {
+    const daily = +$("fDaily").value || from.daily, pct = +$("fCap").value;
+    $("fCapOut").textContent = `${pct}%`;
+    document.querySelectorAll("[data-cap]").forEach((el) => (el.placeholder = `อัตโนมัติ ${fmt(autoCap(el.dataset.cap, daily, pct))}`));
+  };
+  $("fDaily").oninput = $("fCap").oninput = hint;
+  hint();
+  const fail = (msg, id) => { $("fErr").textContent = msg; $(id)?.focus(); };
+  $("coForm").onsubmit = (e) => {
+    e.preventDefault();
+    const name = $("fName").value.trim(), daily = Math.round(+$("fDaily").value), spare = +$("fSpare").value;
+    if (!name) return fail("ใส่ชื่อบริษัทก่อน", "fName");
+    if (!(daily >= 50000 && daily <= 20000000)) return fail("พัสดุต่อวันต้องอยู่ระหว่าง 50,000 ถึง 20,000,000 ชิ้น", "fDaily");
+    if (!(spare >= 0 && spare <= 60)) return fail("รถสำรองต้องอยู่ระหว่าง 0 ถึง 60%", "fSpare");
+    const cap = {};
+    for (const el of document.querySelectorAll("[data-cap]")) {
+      if (!el.value) continue;
+      const n = Math.round(+el.value);
+      if (!(n >= 500 && n <= 500000)) { $("fErr").textContent = "กำลังคัดรายศูนย์ต้องอยู่ระหว่าง 500 ถึง 500,000 กล่อง/ชม."; el.focus(); return; }
+      cap[el.dataset.cap] = n;
+    }
+    const c = { id: edit ? edit.id : "c" + Date.now().toString(36), name, daily, capPct: +$("fCap").value, spare, cap,
+      mainName: $("fMain").value.trim() || "ศูนย์หลัก", custom: true };
+    saved = edit ? saved.map((x) => (x.id === c.id ? c : x)) : [...saved, c];
+    const kept = store.set(STORE, saved);
+    $("modal").close();
+    useCompany(c.id, () => (kept ? `บันทึก ${c.name} แล้ว · คืนนี้ ${fmt(S.input)} กล่อง` : `ใช้ ${c.name} แล้ว · หน้านี้เก็บข้อมูลในเครื่องไม่ได้ บริษัทนี้จะหายเมื่อปิดหน้า`));
+  };
+  if ($("fDel")) $("fDel").onclick = (e) => {
+    // ask once more on the same button before deleting
+    if (!e.currentTarget.dataset.sure) { e.currentTarget.dataset.sure = "1"; e.currentTarget.textContent = "กดอีกครั้งเพื่อลบ"; return; }
+    saved = saved.filter((x) => x.id !== edit.id);
+    store.set(STORE, saved);
+    $("modal").close();
+    useCompany("flash", `ลบ ${edit.name} แล้ว · กลับไปใช้ข้อมูล Flash Express`);
+  };
+}
 
 function scenario() {
   const s = { closures: [], sorter: [], shutdown: [] };
@@ -1366,6 +1530,7 @@ function updateMap(force = false) {
     el.style.setProperty("--c", shades[st.level]);
     el.style.setProperty("--halo", halos[st.level]);
     el.querySelector("b").textContent = pctText(st);
+    el.querySelector(".plate").firstChild.nodeValue = h.name;
     el.setAttribute("aria-label", `${h.full} ภาระงาน ${pctText(st)} กดเพื่อดูรายละเอียด`);
   }
   for (const p of PROV) provLayer[p.iso].setStyle(provStyle(p, levels[p.hub]));
@@ -1606,7 +1771,7 @@ function toggleRoad(id) {
 // ---------- render ----------
 function render(force = false) {
   const T = S.i * STEP;
-  $("subtitle").textContent = `กรณีศึกษาเครือข่ายแบบ Flash Express · ${S.area ? PROVBY[S.area].name : "ทั้งประเทศ"} · ${scenarioNames()} · ${S.applied ? S.applied.name : "แผนเดิม"}`;
+  $("subtitle").textContent = `เครือข่าย ${companyOf(S.company).name} · ${S.area ? PROVBY[S.area].name : "ทั้งประเทศ"} · ${scenarioNames()} · ${S.applied ? S.applied.name : "แผนเดิม"}`;
   $("clock").textContent = clock(T);
   $("time").value = S.i;
   drawMetrics();
@@ -1712,7 +1877,7 @@ function renderPlans(P) {
       (o.id === "none" ? "" : o.safe ? '<span class="badge ok">✓ ไม่มีพื้นที่ไหนแย่ลง</span>' : `<span class="badge harm">⚠ ${o.harm.length ? "บางพื้นที่แย่ลง" : "ล่าช้ารวมมากขึ้น"}</span>`);
     const using = (S.applied?.id || "none") === o.id;
     const change = o.id === "none" ? "" : Math.abs(diff) < 0.5 ? "<span>เท่าเดิม</span>" : `<span class="${diff > 0 ? "good" : "bad"}">${diff > 0 ? "ลด" : "เพิ่ม"} ${fmt(Math.abs(diff))}</span>`;
-    return `<div class="plan${o.id === P.best ? " best" : ""}${o.safe ? "" : " unsafe"}"><header><b>${o.name}</b>${badges}</header><p>${PLAN_INFO[o.id]}</p>` +
+    return `<div class="plan${o.id === P.best ? " best" : ""}${o.safe ? "" : " unsafe"}"><header><b>${o.name}</b>${badges}</header><p>${PLAN_INFO[o.id].replaceAll("{main}", HUB[MAIN].name)}</p>` +
       `<div class="stats"><span><b>${fmt(o.res.delayed)}</b>กล่องล่าช้า ${change}</span><span><b>฿${fmt(o.res.cost)}</b>จ่ายเพิ่ม</span></div>` +
       (o.harm.length ? `<p class="bad domino">โดมิโน: ลูกค้า${harmText} กล่องรอนานขึ้น</p>` : "") +
       `<div class="row">${o.actions.length && o.id !== "none" ? `<details><summary>สิ่งที่ต้องทำ ${o.actions.length} ข้อ</summary><ul><li>${o.actions.join("</li><li>")}</li></ul></details>` : "<span></span>"}` +
@@ -1741,7 +1906,8 @@ function showFleet() {
   const fl = fleet().own;
   const count = {};
   for (const types of Object.values(fl)) for (const [t, o] of Object.entries(types)) count[t] = (count[t] || 0) + o.total;
-  const use = { "6W": "รับของจากสาขาเข้าศูนย์ (เดโมนี้ไม่ได้จำลอง)", "10W": "วิ่งระหว่างศูนย์ภูมิภาคกับวังน้อย ไป–กลับทุกคืน", TR: "วิ่งระยะสั้นระหว่างกรุงเทพฯ กับวังน้อย ขนได้มากที่สุด" };
+  const main = HUB[MAIN].name;
+  const use = { "6W": "รับของจากสาขาเข้าศูนย์ (เดโมนี้ไม่ได้จำลอง)", "10W": `วิ่งระหว่างศูนย์ภูมิภาคกับ${main} ไป–กลับทุกคืน`, TR: `วิ่งระยะสั้นระหว่างกรุงเทพฯ กับ${main} ขนได้มากที่สุด` };
   const trucks = Object.entries(TRUCKS).map(([k, t]) => `<tr><td>${t.name}</td><td>${t.size}</td><td>~${fmt(t.parcels)}</td><td>${count[k] ? fmt(count[k]) + " คัน" : "–"}</td><td>${use[k]}</td></tr>`).join("");
   const hubs = HUBS.map((h) => Object.keys(fl[h.id] || {}).map((t) => {
     const a = available(S.scn, h.id, t);
@@ -1763,31 +1929,34 @@ function showFleet() {
   document.querySelectorAll("#body [data-road]").forEach((b) => (b.onclick = () => { $("modal").close(); toggleRoad(b.dataset.road); }));
 }
 
-const SOURCES = `<ul class="sources">
-<li>ส่งราว 2 ล้านชิ้น/วัน สาขากว่า 2,000 แห่ง ครบ 77 จังหวัด: <a href="https://www.cainiao.com/en/4964.html" target="_blank" rel="noopener">Cainiao</a></li>
-<li>ศูนย์วังน้อยปิด 3 วัน (20–22 ก.ค. 2564) บริษัทคืนค่าส่งพัสดุที่ค้างเกิน 3 วัน: <a href="https://www.thaipbs.or.th/news/content/306277" target="_blank" rel="noopener">Thai PBS</a>, <a href="https://www.thairath.co.th/business/market/2148112" target="_blank" rel="noopener">ไทยรัฐ</a></li>
-<li>ศูนย์อัตโนมัติของ Flash ที่ฟิลิปปินส์คัดได้ 120,000 ชิ้น/ชม. (ใช้เป็นเพดาน): <a href="https://mb.com.ph/2023/11/9/flash-express-unveils-state-of-the-art-automated-hub-revolutionizing-parcel-sorting-with-advanced-technology" target="_blank" rel="noopener">Manila Bulletin</a></li>
+const link = ([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${n}</a>`;
+const sources = () => { const c = companyOf(S.company); return `<ul class="sources">
+<li>ปริมาณพัสดุของ ${esc(c.name)}: ${c.custom ? `${fmt(c.daily)} ชิ้น/วัน ตั้งค่าเองในหน้านี้` : `${c.basis}${c.src.length ? " · " + c.src.map(link).join(", ") : ""}`}</li>
+<li>ทั้งตลาดไทยราว 10–12 ล้านชิ้น/วัน ไปรษณีย์ไทยเป็นอันดับ 1 และ Flash อันดับ 2: ${link(NATION)} (มิ.ย. 2568)</li>
+<li>Flash Express ส่งราว 2 ล้านชิ้น/วัน สาขากว่า 2,000 แห่ง ครบ 77 จังหวัด: <a href="https://www.cainiao.com/en/4964.html" target="_blank" rel="noopener">Cainiao</a></li>
+<li>ศูนย์วังน้อยของ Flash Express ปิด 3 วัน (20–22 ก.ค. 2564) บริษัทคืนค่าส่งพัสดุที่ค้างเกิน 3 วัน: <a href="https://www.thaipbs.or.th/news/content/306277" target="_blank" rel="noopener">Thai PBS</a>, <a href="https://www.thairath.co.th/business/market/2148112" target="_blank" rel="noopener">ไทยรัฐ</a></li>
+<li>ศูนย์อัตโนมัติของ Flash ที่ฟิลิปปินส์คัดได้ 120,000 ชิ้น/ชม. (ใช้เป็นเพดานกำลังคัด): <a href="https://mb.com.ph/2023/11/9/flash-express-unveils-state-of-the-art-automated-hub-revolutionizing-parcel-sorting-with-advanced-technology" target="_blank" rel="noopener">Manila Bulletin</a></li>
 <li>ขอบเขตจังหวัด: <a href="https://www.geoboundaries.org" target="_blank" rel="noopener">geoBoundaries</a> จาก OpenStreetMap (ODbL) ย่อรายละเอียดลงเพื่อเดโม</li>
-</ul>`;
+</ul>`; };
 
 $("about").onclick = () => {
   modal("รู้จัก LoadNext",
     `<p class="lead">ผู้ช่วยหัวหน้ากะกลางคืน: เห็นปัญหาก่อนของตกรอบ แล้วเลือกวิธีแก้ที่ไม่ทำให้ใครแย่ลง</p>` +
-    `<h3>ปัญหา</h3><ul><li>ก.ค. 2564 ศูนย์วังน้อยปิด 3 วัน พัสดุค้างทั่วภาคกลาง บริษัทต้องคืนค่าส่ง</li>` +
+    `<h3>ปัญหา</h3><ul><li>ก.ค. 2564 ศูนย์วังน้อยของ Flash Express ปิด 3 วัน พัสดุค้างทั่วภาคกลาง บริษัทต้องคืนค่าส่ง</li>` +
     `<li>ทุกคืนมีเรื่องเล็กกว่านั้น: ยอดพุ่ง เครื่องเสีย รถเสีย ถนนปิด</li><li>หัวหน้ากะมักรู้ตอนที่ของล้นแล้ว</li></ul>` +
     `<h3>LoadNext ทำอะไร</h3><ol class="steps"><li>จำลองทั้งเครือข่ายของคืนนี้ทีละ 10 นาที (18:00–10:00)</li>` +
     `<li>ชี้ว่าศูนย์ไหนจะคัดไม่ทัน รถเที่ยวไหนจะล้น ถนนไหนปิด</li><li>ลอง 5 แผนรับมือทั้งคืน แล้วแนะนำแผนที่คุ้มที่สุด</li></ol>` +
-    `<div class="highlight"><b>ไม่ทำให้ใครแย่ลง</b><br>แผนที่ทำให้ลูกค้าพื้นที่ใดรอนานกว่าเดิมจะไม่ถูกแนะนำ เช่น ขนของกรุงเทพฯ ไปเทที่วังน้อย จนรถไปเชียงใหม่และสุราษฎร์ฯ ออกไม่ทัน</div>` +
-    `<h3>ลองใช้</h3><ul><li>ค้นหาจังหวัดบนแผนที่ แล้วเลือกเหตุการณ์ของพื้นที่นั้น</li><li>กด "หาแผนรับมือ" เพื่อเทียบ 5 แผน</li><li>คลิกถนนเพื่อลองปิด · คลิกจังหวัดเพื่อดูว่าได้ของจากศูนย์ไหน · คลิกศูนย์เพื่อดูของที่ค้าง</li></ul>` +
-    `<h3>ที่มาของข้อมูล</h3>${SOURCES}<p class="note">กำลังคัด รถ และตารางรถรายศูนย์เป็นค่าประมาณ เดโมนี้เป็นกรณีศึกษาเพื่อการประกวด ไม่เกี่ยวข้องหรือได้รับการรับรองจาก Flash Express</p>` +
+    `<div class="highlight"><b>ไม่ทำให้ใครแย่ลง</b><br>แผนที่ทำให้ลูกค้าพื้นที่ใดรอนานกว่าเดิมจะไม่ถูกแนะนำ เช่น ขนของกรุงเทพฯ ไปเทที่${HUB[MAIN].name} จนรถไปเชียงใหม่และสุราษฎร์ฯ ออกไม่ทัน</div>` +
+    `<h3>ลองใช้</h3><ul><li>ค้นหาจังหวัดบนแผนที่ แล้วเลือกเหตุการณ์ของพื้นที่นั้น</li><li>กด "หาแผนรับมือ" เพื่อเทียบ 5 แผน</li><li>คลิกถนนเพื่อลองปิด · คลิกจังหวัดเพื่อดูว่าได้ของจากศูนย์ไหน · คลิกศูนย์เพื่อดูของที่ค้าง</li><li>กดปุ่ม "ข้อมูล" ข้างหัวข้อเพื่อเปลี่ยนบริษัทขนส่ง หรือเพิ่มบริษัทของคุณเองพร้อมตัวเลขที่ตั้งเอง</li></ul>` +
+    `<h3>ที่มาของข้อมูล</h3>${sources()}<p class="note">กำลังคัด รถ และตารางรถรายศูนย์เป็นค่าประมาณ ทุกบริษัทใช้ตำแหน่งศูนย์และตารางรถชุดเดียวกัน ปรับขนาดตามปริมาณพัสดุ เดโมนี้ทำเพื่อการประกวด ไม่เกี่ยวข้องหรือได้รับการรับรองจากบริษัทขนส่งใด</p>` +
     `<button class="primary" id="try">ลองเหตุเครื่องคัดแยกเสีย</button>`);
   $("try").onclick = () => { $("modal").close(); reset(); toast("เครื่องคัดแยกกรุงเทพฯ เสีย · กด หาแผนรับมือ เพื่อดูทางเลือก"); };
 };
 $("method").onclick = () => modal("วิธีคำนวณและที่มาของข้อมูล",
-  `<h3>ข้อมูลจริงที่ใช้อ้างอิง</h3>${SOURCES}` +
+  `<h3>ข้อมูลจริงที่ใช้อ้างอิง</h3>${sources()}` +
   `<h3>ตัวเลขที่ประมาณเอง</h3><ul><li>ศูนย์คัดแยก ${HUBS.length} แห่ง กำลังคัด ประตูโหลด ตารางรถ และจำนวนรถ</li>` +
-  `<li>พัสดุคืนนี้ ${fmt(inputOf({}))} กล่อง ราวหนึ่งในสามของยอดต่อวัน</li><li>ระยะทางประมาณตามทางหลวงจริง ทุกศูนย์ภูมิภาคส่งผ่านวังน้อย</li>` +
-  `<li>จังหวัดได้ของจากศูนย์ที่ใกล้ที่สุด</li></ul>` +
+  `<li>พัสดุคืนนี้ ${fmt(inputOf({}))} กล่อง ราวหนึ่งในสามของยอดต่อวัน</li><li>ระยะทางประมาณตามทางหลวงจริง ทุกศูนย์ภูมิภาคส่งผ่าน${HUB[MAIN].name}</li>` +
+  `<li>จังหวัดได้ของจากศูนย์ที่ใกล้ที่สุด</li><li>ทุกบริษัทใช้ตำแหน่งศูนย์และตารางรถชุดเดียวกัน ยอดพัสดุ กำลังคัด และประตูโหลดปรับตามพัสดุต่อวันของบริษัทนั้น</li></ul>` +
   `<h3>แบบจำลอง</h3><ul><li>ทุก 10 นาที แต่ละศูนย์คัดได้ตามกำลัง ของที่คัดแล้วรอรถของปลายทาง</li>` +
   `<li>รถต้องโหลดเสร็จก่อนออก ประตูละ ${LOAD} นาทีต่อรอบ</li>` +
   `<li>รถวิ่งเฉลี่ย 70 กม./ชม. ตามทางที่สั้นที่สุดที่ยังเปิด ถ้าไม่มีใครเตือน คนขับเสียเวลา 60 นาทีก่อนอ้อม</li>` +
@@ -1796,7 +1965,7 @@ $("method").onclick = () => modal("วิธีคำนวณและที่
   `<h3>ค่าใช้จ่ายและการเลือกแผน</h3><ul><li>คนเสริม ${RATES.wage} บาท/ชม. (คนละ ${RATES.perWorker} กล่อง/ชม.)</li>` +
   `<li>รถคิดต่อ กม.: 6 ล้อ ${TRUCKS["6W"].perKm} · 10 ล้อ ${TRUCKS["10W"].perKm} · หัวลาก ${TRUCKS.TR.perKm} บาท ใช้รถสำรองก่อน แล้วจึงเช่า</li>` +
   `<li>คะแนน = ค่าใช้จ่าย + ค่าปรับต่อกล่องที่ล่าช้าตามเป้าหมาย</li><li>ตัดแผนที่ทำให้ล่าช้ารวมมากขึ้น หรือทำให้พื้นที่ใดรอเพิ่มเกิน 50 กล่อง</li></ul>` +
-  `<h3>ข้อจำกัด</h3><p>จำลองคืนเดียวจากค่าประมาณ ไม่รวมรถเก็บของจากสาขาและรถส่งถึงบ้าน ใช้เทียบทางเลือก ไม่ใช่ตัวเลขจริงของ Flash Express</p>`);
+  `<h3>ข้อจำกัด</h3><p>จำลองคืนเดียวจากค่าประมาณ ไม่รวมรถเก็บของจากสาขาและรถส่งถึงบ้าน ใช้เทียบทางเลือก ไม่ใช่ตัวเลขจริงของบริษัทใด</p>`);
 $("fleetNav").onclick = showFleet;
 $("compare").onclick = $("plans").onclick = showPlans;
 $("close").onclick = () => $("modal").close();
@@ -1864,8 +2033,10 @@ $("play").onclick = () => {
 };
 
 stop();
+applyCompany();
 recompute();
 initMap();
+drawCompanies();
 drawChoices();
 drawWindow();
 render(true);
