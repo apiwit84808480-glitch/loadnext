@@ -76,13 +76,12 @@ dialog{width:min(780px,94vw);border:0;border-radius:20px;color:inherit;max-heigh
 .companies{display:flex;flex-direction:column;align-items:flex-end;gap:6px;min-width:0}
 .copick{position:relative}#coBtn{min-height:43px;padding:8px 16px;font-size:15px}#coBtn small{font-weight:500;opacity:.85;font-size:13px;color:inherit}#coBtn:after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);transition:transform .15s}#coBtn[aria-expanded=true]:after{transform:translateY(2px) rotate(-135deg)}
 .comenu{position:absolute;right:0;top:calc(100% + 8px);z-index:1200;width:250px;display:grid;gap:8px;padding:10px;background:white;border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px #1f23513a}.comenu .co{width:100%;justify-content:flex-start}.comenu p{margin:0 4px;font-size:12px;color:var(--soft)}
-.co{min-height:40px;padding:7px 15px;border-radius:10px;background:var(--purple);color:white;font-size:15px;white-space:nowrap;box-shadow:0 3px 6px #6143ef24}.co:hover{color:white;background:#4d33d4}
-.co.flash{background:#ffd60a;color:#151515;box-shadow:0 3px 6px #0000001c}.co.flash:hover{background:#f5c800;color:#151515}
-.comenu .co[aria-pressed=true]{box-shadow:0 0 0 2px white,0 0 0 4px var(--purple)}.comenu .co.flash[aria-pressed=true]{box-shadow:0 0 0 2px white,0 0 0 4px #151515}.comenu .co[aria-pressed=true]:after{content:"✓";margin-left:auto}
-.co.add{background:white;color:var(--purple);border:1.5px dashed #a898ff;box-shadow:none}.co.add:hover{background:#f6f4ff;color:#4d33d4}
+.co{min-height:40px;padding:7px 15px;border-radius:10px;background:var(--bg,var(--purple));color:var(--ink,white);font-size:15px;white-space:nowrap;box-shadow:0 3px 6px #1d233d24}.co:hover{color:var(--ink,white);filter:brightness(.93)}
+.comenu .co[aria-pressed=true]{box-shadow:0 0 0 2px white,0 0 0 4px var(--ring,var(--purple))}.comenu .co[aria-pressed=true]:after{content:"✓";margin-left:auto}
+.co.add{background:white;color:var(--purple);border:1.5px dashed #a898ff;box-shadow:none}.co.add:hover{background:#f6f4ff;color:#4d33d4;filter:none}
 .companies>small{font-size:13px;color:var(--soft);text-align:right;max-width:600px;padding:0 4px;line-height:1.45}.companies>small a{color:var(--purple)}.companies>small button{color:var(--purple);font-size:13px;text-decoration:underline}
 .form label{display:grid;gap:5px;margin:0 0 15px;font-size:15px;font-weight:600}.form label small{font-weight:400;color:var(--soft);font-size:13px}
-.form input:not([type=range]){height:44px;width:100%;border:1px solid #d3d9e5;border-radius:10px;padding:0 12px;font-size:16px;font-weight:400;cursor:text;background:white}.form input[type=range]{accent-color:var(--purple);width:100%}
+.form input:not([type=range]){height:44px;width:100%;border:1px solid #d3d9e5;border-radius:10px;padding:0 12px;font-size:16px;font-weight:400;cursor:text;background:white}.form input[type=range]{accent-color:var(--purple);width:100%}.form input[type=color]{width:120px!important;padding:4px!important;cursor:pointer!important}
 .form details{margin:0 0 12px}.form summary{cursor:pointer;font-weight:600;color:var(--purple);font-size:15px}.caps{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}.caps label{margin:0;font-weight:500;font-size:14px}
 .form .err{color:#c8324c!important;font-size:14px;min-height:22px;margin:0!important}.form .actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.form .actions .primary{margin:0}
 .lead{font-size:15px;color:var(--ink)!important}.note{font-size:13px!important}
@@ -1116,17 +1115,17 @@ let timer = null, noticeTimer = null;
 const esc = (t) => String(t).replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
 const NATION = ["Nation Thailand", "https://www.nationthailand.com/business/corporate/40050725"];
 const COMPANIES = [
-  { id: "flash", name: "Flash Express", daily: 2000000, flash: true,
+  { id: "flash", name: "Flash Express", daily: 2000000, flash: true, color: "#ffd60a", ink: "#151515", ring: "#151515",
     basis: "ราว 2 ล้านชิ้น/วัน ตามที่มีรายงาน", src: [["Cainiao", "https://www.cainiao.com/en/4964.html"]] },
-  { id: "thp", name: "ไปรษณีย์ไทย", daily: 2500000,
+  { id: "thp", name: "ไปรษณีย์ไทย", daily: 2500000, color: "#c8102e", ink: "#ffffff",
     basis: "สมมติ 2.5 ล้านชิ้น/วัน: ข่าวระบุว่าเป็นเจ้าตลาดอันดับ 1 แต่ไม่เปิดยอดรายวัน", src: [NATION] },
-  { id: "jt", name: "J&T Express", daily: 1500000,
+  { id: "jt", name: "J&T Express", daily: 1500000, color: "#e60012", ink: "#ffffff",
     basis: "สมมติ 1.5 ล้านชิ้น/วัน: ข่าวระบุว่า Flash เป็นอันดับ 2 และ J&T โตเร็วจาก TikTok แต่ไม่เปิดยอดของไทย", src: [NATION] },
-  { id: "kex", name: "KEX Express", daily: 1000000,
+  { id: "kex", name: "KEX Express", daily: 1000000, color: "#f47920", ink: "#151515",
     basis: "สมมติ 1 ล้านชิ้น/วัน: บริษัทเคยตั้งเป้า 1 ล้านชิ้น/วัน และระบุว่ารองรับได้ถึง 1.9 ล้าน",
     src: [["Bangkok Post", "https://www.bangkokpost.com/business/1465354/kerry-plans-b1-8bn-to-boost-delivery-network"],
       ["KEX", "https://th.kerryexpress.com/en/news/31478/kerry-express-wins-thailands-no-1-brand-for-4th-consecutive-year-by-a-landslide-proving-its-flawless-superiority-and-national-leadership-on-its-cheap-but-quality-services"]] },
-  { id: "spx", name: "SPX Express", daily: 1500000, basis: "สมมติ 1.5 ล้านชิ้น/วัน: ไม่พบยอดรายวันที่เปิดเผย", src: [] },
+  { id: "spx", name: "SPX Express", daily: 1500000, color: "#d73211", ink: "#ffffff", basis: "สมมติ 1.5 ล้านชิ้น/วัน: ไม่พบยอดรายวันที่เปิดเผย", src: [] },
 ];
 const STORE = "loadnext.companies", PICK = "loadnext.company";
 const store = {
@@ -1136,6 +1135,16 @@ const store = {
 let saved = store.get(STORE, []).filter((c) => c && c.id && c.name && c.daily);
 const allCompanies = () => [...COMPANIES, ...saved];
 const companyOf = (id) => allCompanies().find((c) => c.id === id) || COMPANIES[0];
+// a company's own color; dark or light text, whichever reads better on it
+const lum = (hex) => {
+  const [r, g, b] = [1, 3, 5].map((k) => parseInt(hex.slice(k, k + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const inkOn = (hex) => ((lum(hex) + 0.05) / 0.05 > 1.05 / (lum(hex) + 0.05) ? "#151515" : "#ffffff");
+const looks = (c) => {
+  const bg = /^#[0-9a-f]{6}$/i.test(c.color || "") ? c.color : "#6045ed";
+  return `--bg:${bg};--ink:${c.ink || inkOn(bg)};--ring:${c.ring || bg}`;
+};
 S.company = companyOf(store.get(PICK, "flash")).id;
 
 function applyCompany() {
@@ -1147,10 +1156,11 @@ function applyCompany() {
 // one button shows whose data is in use; it opens the list of companies
 function drawCompanies() {
   const c = companyOf(S.company);
-  $("coBtn").className = `co${c.flash ? " flash" : ""}`;
+  $("coBtn").className = "co";
+  $("coBtn").style.cssText = looks(c);
   $("coBtn").innerHTML = `<small>ข้อมูล</small>${esc(c.name)}`;
   $("companies").innerHTML = `<p>เลือกบริษัทขนส่ง</p>` + allCompanies().map((x) =>
-    `<button class="co${x.flash ? " flash" : ""}" data-co="${x.id}" aria-pressed="${x.id === c.id}">${esc(x.name)}</button>`).join("") +
+    `<button class="co" style="${looks(x)}" data-co="${x.id}" aria-pressed="${x.id === c.id}">${esc(x.name)}</button>`).join("") +
     `<button class="co add" id="coAdd">+ เพิ่มบริษัท</button>`;
   $("coNote").innerHTML = c.custom
     ? `ตั้งค่าเอง: ${fmt(c.daily)} ชิ้น/วัน · กำลังคัด ${c.capPct ?? 100}% ของงาน · <button id="coEdit">แก้ไขหรือลบ</button>`
@@ -1192,6 +1202,7 @@ function companyForm(edit) {
     `<label>พัสดุต่อวัน (ชิ้น)<input id="fDaily" type="number" inputmode="numeric" min="50000" max="20000000" step="10000" value="${from.daily}"><small>คืนหนึ่งจำลองราวหนึ่งในสามของยอดนี้</small></label>` +
     `<label>กำลังคัดเทียบกับงาน <b id="fCapOut">${capPct}%</b><input id="fCap" type="range" min="60" max="160" step="5" value="${capPct}"><small>100% = ตึงพอ ๆ กับค่าตั้งต้นของเดโม ต่ำกว่านี้ศูนย์จะคัดไม่ค่อยทัน สูงกว่านี้มีกำลังเหลือ</small></label>` +
     `<label>รถสำรอง (% ของรถประจำ)<input id="fSpare" type="number" inputmode="numeric" min="0" max="60" step="1" value="${edit?.spare ?? 12}"></label>` +
+    `<label>สีของบริษัท<input id="fColor" type="color" value="${/^#[0-9a-f]{6}$/i.test(edit?.color || "") ? edit.color : "#6045ed"}"><small>ใช้เป็นสีปุ่มของบริษัทนี้</small></label>` +
     `<label>ชื่อศูนย์หลัก<input id="fMain" maxlength="20" autocomplete="off" value="${esc(edit?.mainName || "ศูนย์หลัก")}"><small>ศูนย์ที่ทุกภาคส่งของมารวมก่อนแยกออกไป</small></label>` +
     `<details${edit?.cap && Object.keys(edit.cap).length ? " open" : ""}><summary>ตั้งกำลังคัดรายศูนย์เอง (กล่อง/ชม.)</summary><div class="caps">` +
     HUBS.map((h) => `<label>${hubName(h)}<input type="number" inputmode="numeric" min="500" max="500000" step="500" data-cap="${h.id}" value="${edit?.cap?.[h.id] || ""}"></label>`).join("") +
@@ -1220,7 +1231,7 @@ function companyForm(edit) {
       cap[el.dataset.cap] = n;
     }
     const c = { id: edit ? edit.id : "c" + Date.now().toString(36), name, daily, capPct: +$("fCap").value, spare, cap,
-      mainName: $("fMain").value.trim() || "ศูนย์หลัก", custom: true };
+      mainName: $("fMain").value.trim() || "ศูนย์หลัก", color: $("fColor").value, custom: true };
     saved = edit ? saved.map((x) => (x.id === c.id ? c : x)) : [...saved, c];
     const kept = store.set(STORE, saved);
     $("modal").close();
