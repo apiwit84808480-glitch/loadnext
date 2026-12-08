@@ -27,8 +27,8 @@ i{display:inline-flex;flex-shrink:0}i svg{width:19px;height:19px}
 .legend{font-size:13px;color:#606a81;gap:16px;flex-wrap:wrap}.legend span:before,.status:before{margin-right:6px;background:var(--green)}.legend span:nth-child(2):before{background:var(--orange)}.legend span:nth-child(3):before{background:var(--red)}.legend .closed:before{border-radius:0;height:2px;width:14px;background:repeating-linear-gradient(90deg,var(--red) 0 4px,transparent 4px 7px)}
 .network,.scenario{display:flex;flex-direction:column}
 /* the map: real Thailand provinces drawn by Leaflet, with the network on top */
-#map{position:relative;isolation:isolate;height:clamp(400px,calc(100vh - 500px),700px);border-block:1px solid var(--line);background:#d9e6f0}
-#drawing{position:absolute;inset:0;background:#d9e6f0;font:inherit}
+#map{position:relative;isolation:isolate;height:clamp(400px,calc(100vh - 500px),700px);border-block:1px solid var(--line);background:#aad3df}
+#drawing{position:absolute;inset:0;background:#aad3df;font:inherit}
 .leaflet-container{font:inherit}.leaflet-container a{color:var(--purple)}
 .leaflet-control-attribution{font-size:11px;background:#ffffffd9!important}
 .hub{background:none;border:0}.hub .dot{position:absolute;inset:0;border-radius:50%;background:var(--c);border:3px solid white;box-shadow:0 0 0 7px var(--halo),0 2px 6px #23304a45;display:grid;place-items:center;color:white}.hub .dot svg{width:58%;height:58%}
@@ -44,7 +44,9 @@ i{display:inline-flex;flex-shrink:0}i svg{width:19px;height:19px}
 .rl.on{stroke-dasharray:8 5;animation:flow 1.4s linear infinite}
 @keyframes flow{to{stroke-dashoffset:-26}}
 .provtip{font-size:13px;padding:3px 8px}
-.tiles .leaflet-tile-pane{filter:saturate(.55) brightness(1.04)}
+.mpop .leaflet-popup-content{margin:12px 15px;font-size:14px;line-height:1.55;min-width:190px}.mpop .leaflet-popup-content b{font-size:15px}.mpop .leaflet-popup-content-wrapper{border-radius:12px}
+.mpop small{display:block;color:#68738c;margin-top:4px}.mpop button{display:block;width:100%;margin-top:10px;min-height:40px;padding:7px 12px;font-size:14px}
+.hint{position:absolute;inset:0;z-index:1100;display:grid;place-items:center;background:#1d233d40;color:white;font-size:16px;font-weight:600;text-align:center;padding:20px;pointer-events:none;opacity:0;transition:opacity .25s}.hint span{background:#1d233deb;padding:11px 18px;border-radius:12px}.hint.show{opacity:1}
 .search{position:absolute;left:12px;top:12px;z-index:1000;width:min(300px,calc(100% - 72px))}
 .search input{width:100%;height:44px;border:1px solid #d6dbe6;border-radius:12px;padding:0 38px 0 40px;font-size:16px;background:white;box-shadow:0 2px 8px #25334c24;cursor:text}
 .search>i{position:absolute;left:12px;top:12px;color:#7c86a0;pointer-events:none}
@@ -106,10 +108,10 @@ dialog{width:min(780px,94vw);border:0;border-radius:20px;color:inherit;max-heigh
 <div class="workspace">
 <section class="panel network">
 <div class="paneltop"><h2><i data-icon="map"></i>แผนที่เครือข่าย</h2><div class="legend"><span>ปกติ</span><span>ใกล้เต็ม</span><span>เกินกำลัง</span><span class="closed">ถนนปิด</span></div></div>
-<div id="map"><div id="drawing" aria-label="แผนที่ประเทศไทย ลากเพื่อเลื่อน ซูมด้วยล้อเมาส์หรือสองนิ้ว"></div>
+<div id="map"><div id="drawing" aria-label="แผนที่ประเทศไทย ลากเพื่อเลื่อน ซูมด้วยล้อเมาส์ หรือใช้สองนิ้วบนมือถือ"></div>
 <div class="search" role="search"><i data-icon="search"></i><input id="q" type="search" placeholder="ค้นหาจังหวัด" autocomplete="off" spellcheck="false" role="combobox" aria-label="ค้นหาจังหวัด" aria-expanded="false" aria-controls="qlist" aria-autocomplete="list"><button id="qclear" aria-label="ดูทั้งประเทศ" hidden>×</button><ul id="qlist" role="listbox" aria-label="จังหวัด" hidden></ul></div>
 <div class="tools"><button aria-label="ซูมเข้า" id="zoomIn">+</button><button aria-label="ซูมออก" id="zoomOut">−</button><button aria-label="ดูทั้งพื้นที่" id="fit"><i data-icon="fit"></i></button></div>
-<div class="key"><span></span>รถกำลังวิ่ง · คลิกถนนเพื่อปิด</div>
+<div class="key"><span></span>รถกำลังวิ่ง · คลิกถนนหรือจังหวัดเพื่อดูรายละเอียด</div><div class="hint" id="hint" aria-hidden="true"><span>ใช้ 2 นิ้วเพื่อเลื่อนหรือซูมแผนที่</span></div>
 </div>
 <div class="timeline">
 <button class="primary" id="play"></button>
@@ -987,7 +989,7 @@ return { PROVINCES, shape };
 // LoadNext 3.0 page: the teammate's control-room design on top of the Flash-style network model,
 // drawn on a real map of Thailand's 77 provinces (Leaflet, boundaries embedded in geo.js).
 const { HUBS, HUB, ROADS, ROAD, PLACES, TRUCKS, ROUNDS, STEP, HORIZON, LOAD, RATES, clock, drive, path,
-  simulate, makePlans, available, fleet, sortCap, cutoff, startBacklog, inflow, stuckAt, SORTER_UNTIL, OUTAGE_UNTIL } = M0;
+  simulate, makePlans, available, fleet, sortCap, PENALTY, cutoff, startBacklog, inflow, stuckAt, SORTER_UNTIL, OUTAGE_UNTIL } = M0;
 const { PROVINCES, shape } = M1;
 
 const $ = (id) => document.getElementById(id);
@@ -1050,12 +1052,18 @@ function event(id) {
 }
 const COUNTRY = ["normal", "surge", "sorter:BKK", "trucks", "shutdown:KKC", "acc:srb-nma", "flood:wny-nsn", "work:bkk-pbi"];
 const GOALS = [["balance", "สมดุล"], ["delay", "ส่งทันที่สุด"], ["cost", "ประหยัดเงิน"], ["trucks", "ไม่เช่ารถเพิ่ม"]];
+const GOAL_INFO = {
+  balance: `ชั่งเงินกับเวลาพอ ๆ กัน: ยอมจ่ายเพิ่มเมื่อช่วยให้ส่งทันได้คุ้ม (คิดกล่องที่ล่าช้ากล่องละ ${PENALTY.balance} บาท)`,
+  delay: `ให้ส่งทันมากที่สุด ยอมจ่ายเพิ่มได้มาก (คิดกล่องที่ล่าช้ากล่องละ ${PENALTY.delay} บาท)`,
+  cost: `จ่ายเพิ่มให้น้อยที่สุด ยอมให้ช้าได้บ้าง (คิดกล่องที่ล่าช้ากล่องละ ${PENALTY.cost} บาท)`,
+  trucks: "ใช้แค่รถของศูนย์และรถสำรองที่มีอยู่ ไม่เช่ารถจากข้างนอก",
+};
 const PLAN_INFO = {
-  none: "ทำงานเหมือนทุกคืน",
-  D: "ไม่ใช้เงินเพิ่ม: คัดของที่ใกล้หมดเวลาก่อน บอกทางเลี่ยงก่อนรถออก และขยับเวลารถบางเที่ยว",
-  A: "เรียกคนเพิ่มที่ศูนย์ที่คัดไม่ทัน และเพิ่มรถทุกเที่ยวที่ของล้น",
-  B: "ขนของที่ยังไม่คัดจากศูนย์ที่หนักที่สุดไปคัดที่วังน้อย",
-  C: "ลองผสมคนเสริม การย้ายงาน และรถเพิ่ม 60 แบบ แล้วเลือกชุดที่คุ้มที่สุด",
+  none: "คัดตามลำดับที่ของมาถึง ใช้คนและรถเท่าเดิม ถ้าถนนปิด คนขับจะรู้ตอนไปเจอแล้วค่อยอ้อม ใช้เป็นตัวตั้งเทียบกับแผนอื่น",
+  D: "ไม่ต้องจ่ายเพิ่ม: คัดกล่องที่ใกล้หมดเวลาก่อน แจ้งทางเลี่ยงให้คนขับตั้งแต่ก่อนออกจากศูนย์ และเลื่อนเวลารถบางเที่ยว 10–20 นาทีให้ได้ของครบคัน",
+  A: "เรียกคนเสริม 30% ที่ศูนย์ที่คัดไม่ทัน และเพิ่มรถทุกเที่ยวที่ของล้น ได้ผลเร็วและคิดง่าย แต่มักจ่ายมากเกินจำเป็น",
+  B: "ขนของที่ยังไม่คัดจากศูนย์ภูมิภาคที่หนักที่สุดไปช่วยคัดที่วังน้อย เป็นวิธีที่ใช้กันบ่อย แต่ตัดสินจากสถานการณ์ตอนนั้น จึงอาจทำให้วังน้อยล้นต่อ",
+  C: "LoadNext ลองผสมคนเสริม การย้ายงาน และรถเพิ่มรวม 60 แบบ จำลองทุกแบบทั้งคืน แล้วเลือกแบบที่คุ้มที่สุดตามเป้าหมาย",
 };
 const ORDER = ["none", "D", "A", "B", "C"];
 
@@ -1157,6 +1165,9 @@ const TH = HAS_MAP ? L.latLngBounds([5.6, 97.3], [20.5, 105.7]) : null;
 const SIDE = { CNX: "r", PHS: "l", KKC: "r", NMA: "r", NSN: "l", WNY: "l", BKK: "bl", CBI: "r", SNI: "r" };
 const TOKEN = { line: "#7359ee", detour: "#ec941b", move: "#069b78" };
 let map = null, tiles = false;
+const levels = {};
+const LAND = "#f2efe9";
+const TOUCH = matchMedia("(pointer: coarse)").matches, HOVER = matchMedia("(hover: hover)").matches;
 const hubMarker = {}, roadLayer = {}, provLayer = {}, trucks = new Map();
 let lastI = null, animId = 0;
 
@@ -1165,18 +1176,24 @@ function initMap() {
     $("drawing").innerHTML = '<p style="padding:24px">โหลดแผนที่ไม่ได้ ต้องต่ออินเทอร์เน็ตเพื่อโหลด Leaflet ส่วนอื่นของหน้ายังใช้ได้</p>';
     return;
   }
-  map = L.map("drawing", { zoomControl: false, zoomSnap: 0.25, zoomDelta: 0.5, wheelPxPerZoomLevel: 100, minZoom: 4.5, maxZoom: 11,
-    maxBounds: [[1.5, 91], [24.5, 112]], maxBoundsViscosity: 0.9 });
+  map = L.map("drawing", { zoomControl: false, zoomSnap: 0.25, zoomDelta: 1, wheelPxPerZoomLevel: 40, minZoom: 4.5, maxZoom: 11,
+    maxBounds: [[-3, 87], [29, 116]], maxBoundsViscosity: 1, bounceAtZoomLimits: false, dragging: !TOUCH });
   map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
   map.attributionControl.addAttribution('© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>');
-  for (const [name, z] of [["provinces", 300], ["plabels", 390], ["roads", 410], ["trucks", 590]]) map.createPane(name).style.zIndex = z;
+  // the land sits under the street tiles, so the map never flashes white while tiles load
+  for (const [name, z] of [["land", 150], ["provinces", 300], ["plabels", 390], ["roads", 410], ["trucks", 590]]) map.createPane(name).style.zIndex = z;
   map.getPane("plabels").style.pointerEvents = "none";
   map.fitBounds(TH, { padding: [8, 8], animate: false });
+  L.polygon(PROV.flatMap((p) => shape(p.iso)), { pane: "land", color: LAND, weight: 1.5, fillColor: LAND, fillOpacity: 1, interactive: false, smoothFactor: 0.6 }).addTo(map);
 
   for (const p of PROV) {
-    const layer = L.polygon(shape(p.iso), { pane: "provinces", weight: 1, color: "#c4cfdc", fillColor: "#fbfcfe", fillOpacity: 1, smoothFactor: 0.6 });
-    layer.bindTooltip(p.name, { sticky: true, direction: "top", offset: [0, -8], className: "provtip" });
-    layer.on("click", () => selectArea(p.iso, false));
+    const layer = L.polygon(shape(p.iso), { pane: "provinces", ...provStyle(p, 0), smoothFactor: 0.6 });
+    if (HOVER) {
+      layer.bindTooltip(p.name, { sticky: true, direction: "top", offset: [0, -8], className: "provtip" });
+      layer.on("mouseover", () => layer.setStyle({ color: "#6045ed", weight: Math.max(2, provStyle(p, levels[p.hub] || 0).weight), opacity: 1 }));
+      layer.on("mouseout", () => layer.setStyle(provStyle(p, levels[p.hub] || 0)));
+    }
+    layer.on("click", (e) => { layer.closeTooltip(); provPopup(p, e.latlng); });
     layer.addTo(map);
     provLayer[p.iso] = layer;
     // town names for the closer zoom levels; hub towns already carry a hub label
@@ -1193,9 +1210,9 @@ function initMap() {
     const pts = LINE[r.id], opts = { pane: "roads", lineCap: "round", lineJoin: "round", interactive: false };
     const casing = L.polyline(pts, { ...opts, color: "white", weight: 7, opacity: 0.95 }).addTo(map);
     const line = L.polyline(pts, { ...opts, color: "#8d9bb2", weight: 3, className: "rl" }).addTo(map);
-    const hit = L.polyline(pts, { pane: "roads", color: "#000", opacity: 0.01, weight: 20 }).addTo(map);
-    hit.bindTooltip("", { sticky: true, className: "provtip" });
-    hit.on("click", (e) => { L.DomEvent.stop(e); toggleRoad(r.id); });
+    const hit = L.polyline(pts, { pane: "roads", color: "#000", opacity: 0.01, weight: TOUCH ? 22 : 14 }).addTo(map);
+    if (HOVER) hit.bindTooltip("", { sticky: true, className: "provtip" });
+    hit.on("click", (e) => { L.DomEvent.stop(e); hit.closeTooltip(); roadPopup(r, e.latlng); });
     const mid = alongLine(pts, 0.5);
     const x = L.marker(mid, { pane: "roads", interactive: false, keyboard: false, icon: L.divIcon({ className: "xmark", html: "✕", iconSize: [22, 22] }) });
     roadLayer[r.id] = { casing, line, hit, x, shown: false };
@@ -1213,7 +1230,43 @@ function initMap() {
   const near = () => { $("map").classList.toggle("near", map.getZoom() >= 7); $("map").classList.toggle("far", map.getZoom() < 6); };
   map.on("zoomend", near);
   near();
+  if (TOUCH) {
+    // one finger scrolls the page, two fingers move the map (pinch also pans in Leaflet)
+    const box = $("drawing"), hint = $("hint");
+    let hide = null;
+    box.addEventListener("touchmove", (e) => {
+      if (e.touches.length !== 1) return;
+      hint.classList.add("show");
+      clearTimeout(hide);
+      hide = setTimeout(() => hint.classList.remove("show"), 1200);
+    }, { passive: true });
+    box.addEventListener("touchstart", (e) => { if (e.touches.length > 1) hint.classList.remove("show"); }, { passive: true });
+  }
   if (!/notiles/.test(location.search)) tryTiles();
+}
+
+// clicking the map asks first: a stray click should never change the scenario
+function mapPopup(at, html, action) {
+  const box = document.createElement("div");
+  box.innerHTML = html;
+  box.querySelector("button")?.addEventListener("click", () => { map.closePopup(); action(); });
+  L.popup({ className: "mpop", maxWidth: 270, autoPanPaddingTopLeft: [12, 70], autoPanPaddingBottomRight: [12, 48] }).setLatLng(at).setContent(box).openOn(map);
+}
+function provPopup(p, at) {
+  const h = HUB[p.hub], late = S.res.byDest[h.id];
+  mapPopup(at, `<b>${p.name}</b><br>ได้ของจากศูนย์${h.name} · รถส่งของออก ${clock(h.dispatch)}` +
+    (late > 0.5 ? `<small class="bad">คืนนี้ลูกค้าเขตศูนย์นี้ได้ของช้า ${fmt(late)} กล่อง</small>` : `<small>คืนนี้ของเขตนี้ทันรอบทุกกล่อง</small>`) +
+    (S.area === p.iso ? "" : `<button class="primary">ดูเหตุการณ์ของจังหวัดนี้</button>`), () => selectArea(p.iso, false));
+}
+function roadPopup(r, at) {
+  const mine = S.scn.closures.filter((c) => c.road === r.id), preset = presetClosures().some((c) => c.road === r.id);
+  const custom = S.custom.some((c) => c.road === r.id), T = Math.min(S.i * STEP, HORIZON - STEP);
+  const rides = ROUNDS.filter((x) => !x.local && path(x.hub, x.to).roads.includes(r.id)).length;
+  const state = mine.length ? `<span class="bad">ปิด ${mine.map((c) => span(c.from, c.to)).join(", ")}</span>` : `<span class="good">เปิดอยู่</span>`;
+  mapPopup(at, `<b>${r.name}</b><br>${roadSpan(r)} · ${r.km} กม.<br>ขับราว ${hourText(drive(r.km))} · ${state}` +
+    `<small>${rides ? `รถคืนนี้ผ่านถนนนี้ ${rides} เที่ยว` : "คืนนี้ไม่มีรถเที่ยวประจำผ่านถนนนี้"}</small>` +
+    (preset ? `<small>ปิดจากเหตุการณ์ที่เลือกไว้ ยกเลิกได้ที่แผงเหตุการณ์</small>`
+      : `<button class="${custom ? "secondary" : "primary"}">${custom ? "เปิดถนนอีกครั้ง" : `ลองปิดถนนตั้งแต่ ${clock(T)}`}</button>`), () => toggleRoad(r.id));
 }
 
 // street tiles load where the page may fetch images (the file opened locally); the shared
@@ -1227,12 +1280,9 @@ function tryTiles() {
     if (settled) return;
     settled = true;
     tiles = true;
-    L.tileLayer(url, { maxZoom: 14 }).addTo(map);
+    L.tileLayer(url, { maxZoom: 14, keepBuffer: 4 }).addTo(map);
     map.setMaxZoom(14);
     $("map").classList.add("tiles");
-    const world = [[-85, -180], [-85, 180], [85, 180], [85, -180]];
-    const holes = PROV.flatMap((p) => shape(p.iso).map((poly) => poly[0]));
-    L.polygon([world, ...holes], { pane: "provinces", stroke: false, fillColor: "#eef1f5", fillOpacity: 0.6, interactive: false }).addTo(map).bringToBack();
     updateMap(true);
   };
   img.onerror = fail;
@@ -1287,11 +1337,9 @@ function trucksOnRoad(T) {
 
 function provStyle(p, level) {
   const sel = S.area === p.iso, zone = S.area && PROVBY[S.area].hub === p.hub;
-  const tint = ["#fbfcfe", "#fcecd4", "#fde0e5"][level];
-  const style = tiles
-    ? { fillColor: level ? shades[level] : "#6045ed", fillOpacity: level ? 0.2 : zone ? 0.1 : 0, color: "#8e9bb0", weight: 0.8, opacity: 0.6 }
-    : { fillColor: level ? tint : zone ? "#f3f0ff" : tint, fillOpacity: 1, color: "#c4cfdc", weight: 1, opacity: 1 };
-  if (zone) Object.assign(style, { color: "#a594f6", weight: 1.4, opacity: 1 });
+  const style = { fillColor: shades[level], fillOpacity: level ? (tiles ? 0.16 : 0.24) : 0,
+    color: tiles ? "#7f8ba3" : "#c3baa9", weight: tiles ? 0.8 : 1, opacity: tiles ? 0.55 : 1 };
+  if (zone) Object.assign(style, { color: "#8d78f3", weight: 1.6, opacity: 1 });
   if (sel) Object.assign(style, { color: "#6045ed", weight: 3, opacity: 1 });
   return style;
 }
@@ -1299,7 +1347,6 @@ function provStyle(p, level) {
 function updateMap(force = false) {
   if (!map) return;
   const T = S.i * STEP;
-  const levels = {};
   for (const h of HUBS) {
     const st = hubState(h, S.i), el = hubMarker[h.id].getElement();
     levels[h.id] = st.level;
@@ -1328,7 +1375,7 @@ function updateMap(force = false) {
     L_.line.setStyle(style);
     L_.line.getElement()?.classList.toggle("on", !!used[r.id] && !now);
     if (now !== L_.shown) { now ? L_.x.addTo(map) : L_.x.remove(); L_.shown = now; }
-    L_.hit.setTooltipContent(`${roadLabel(r)} · ${r.km} กม.${now ? " · ปิดอยู่" : mine.length ? ` · ปิด ${mine.map((c) => span(c.from, c.to)).join(", ")}` : ""}<br><small>คลิกเพื่อ${mine.length && S.custom.some((c) => c.road === r.id) ? "เปิด" : "ปิด"}ถนน</small>`);
+    L_.hit.setTooltipContent(`${roadLabel(r)} · ${r.km} กม.${now ? " · ปิดอยู่" : mine.length ? ` · ปิด ${mine.map((c) => span(c.from, c.to)).join(", ")}` : ""}<br><small>คลิกเพื่อดูหรือลองปิดถนน</small>`);
   }
 
   // trucks glide one step at a time; a jump on the slider moves them straight there
@@ -1423,6 +1470,7 @@ $("qclear").onclick = () => selectArea(null);
 
 function selectArea(iso, fly = true) {
   stop();
+  map?.closePopup();
   S.area = iso;
   q.value = iso ? PROVBY[iso].name : "";
   $("qclear").hidden = !iso;
@@ -1661,8 +1709,9 @@ function renderPlans(P) {
   modal("แผนรับมือคืนนี้",
     `<p class="lead">${scenarioNames()} · ถ้าไม่ทำอะไร ของจะล่าช้า ${fmt(none.delayed)} จาก ${fmt(S.input)} กล่อง</p>` +
     `<div class="goals" role="group" aria-label="เป้าหมาย">เน้น ${GOALS.map(([g, n]) => `<button class="goal" data-goal="${g}" aria-pressed="${g === S.goal}">${n}</button>`).join("")}</div>` +
-    head + `<p class="note">แผนที่ทำให้ลูกค้าพื้นที่ใดรอนานกว่าเดิม จะไม่ถูกแนะนำ แม้ยอดรวมจะดีขึ้น</p>` + cards +
-    `<p class="note" style="margin-top:16px">ค่าใช้จ่ายประมาณการ: คนเสริม ${RATES.wage} บาท/ชม. · รถคิดตามระยะทาง · รถเช่า ${fmt(TRUCKS["6W"].rent)}–${fmt(TRUCKS.TR.rent)} บาท/คัน</p>`);
+    `<p class="note" style="margin-top:2px">${GOAL_INFO[S.goal]}</p>` +
+    head + `<p class="note">แผนที่ทำให้ลูกค้าพื้นที่ใดรอนานกว่าเดิมเกิน 50 กล่อง จะไม่ถูกแนะนำ แม้ยอดล่าช้ารวมจะลดลง เพราะเป็นการย้ายปัญหาไปให้ลูกค้าอีกกลุ่ม</p>` + cards +
+    `<p class="note" style="margin-top:16px">ค่าใช้จ่ายเป็นค่าประมาณ: คนเสริม ${RATES.wage} บาท/ชม. · รถของศูนย์คิดค่าวิ่งตามระยะทาง · ถ้ารถสำรองไม่พอต้องเช่าเพิ่ม ${fmt(TRUCKS["6W"].rent)}–${fmt(TRUCKS.TR.rent)} บาท/คัน</p>`);
   document.querySelectorAll("[data-goal]").forEach((b) => (b.onclick = () => { S.goal = b.dataset.goal; showPlans(); }));
   document.querySelectorAll("[data-plan]").forEach((b) => (b.onclick = () => {
     const o = P.list.find((x) => x.id === b.dataset.plan);
@@ -1680,7 +1729,7 @@ function showFleet() {
   const fl = fleet().own;
   const count = {};
   for (const types of Object.values(fl)) for (const [t, o] of Object.entries(types)) count[t] = (count[t] || 0) + o.total;
-  const use = { "6W": "เก็บของจากสาขา (ไม่ได้จำลอง)", "10W": "ศูนย์ภูมิภาค ↔ วังน้อย", TR: "กรุงเทพฯ ↔ วังน้อย" };
+  const use = { "6W": "รับของจากสาขาเข้าศูนย์ (เดโมนี้ไม่ได้จำลอง)", "10W": "วิ่งระหว่างศูนย์ภูมิภาคกับวังน้อย ไป–กลับทุกคืน", TR: "วิ่งระยะสั้นระหว่างกรุงเทพฯ กับวังน้อย ขนได้มากที่สุด" };
   const trucks = Object.entries(TRUCKS).map(([k, t]) => `<tr><td>${t.name}</td><td>${t.size}</td><td>~${fmt(t.parcels)}</td><td>${count[k] ? fmt(count[k]) + " คัน" : "–"}</td><td>${use[k]}</td></tr>`).join("");
   const hubs = HUBS.map((h) => Object.keys(fl[h.id] || {}).map((t) => {
     const a = available(S.scn, h.id, t);
@@ -1693,11 +1742,11 @@ function showFleet() {
     return `<tr><td>${r.name}</td><td>${roadSpan(r)}</td><td>${r.km} กม.</td><td>${hourText(drive(r.km))}</td><td>${state}</td><td>${preset ? "" : `<button class="secondary" style="min-height:34px;padding:4px 12px" data-road="${r.id}">${mine.length ? "เปิด" : `ปิดตั้งแต่ ${clock(T)}`}</button>`}</td></tr>`;
   }).join("");
   modal("รถและเส้นทาง",
-    `<h3>ขนาดรถ</h3><p>บรรจุได้คิดจากกล่องเฉลี่ย 30×20×15 ซม. ใส่ได้ 70% ของตู้</p>` +
+    `<h3>ขนาดรถ</h3><p>จำนวนที่บรรจุได้คิดจากกล่องขนาดเฉลี่ย 30×20×15 ซม. และใส่ได้ราว 70% ของตู้ เพราะกล่องจริงมีหลายขนาดและต้องเว้นที่ให้ยกเข้าออก</p>` +
     `<div class="scroll"><table><thead><tr><th>ประเภท</th><th>ตู้ (ย×ก×ส)</th><th>บรรจุ (กล่อง)</th><th>มีในระบบ</th><th>ใช้วิ่ง</th></tr></thead><tbody>${trucks}</tbody></table></div>` +
-    `<h3>รถของแต่ละศูนย์</h3><p>ประจำ = ที่ต้องใช้ในคืนปกติ +10% · สำรองอีกราว 12%</p>` +
+    `<h3>รถของแต่ละศูนย์</h3><p>รถประจำคือจำนวนที่ต้องใช้ในคืนปกติบวกเผื่อ 10% และแต่ละศูนย์มีรถสำรองอีกราว 12% ถ้าเลือกเหตุการณ์รถเสีย รถที่ใช้ได้คืนนี้จะหายไป 30% แผนรับมือจะใช้รถสำรองก่อน แล้วจึงเช่าเพิ่ม</p>` +
     `<div class="scroll"><table><thead><tr><th>ศูนย์</th><th>ประเภท</th><th>ประจำ</th><th>สำรอง</th><th>ใช้ได้คืนนี้</th></tr></thead><tbody>${hubs}</tbody></table></div>` +
-    `<h3>ทางหลวง</h3><p>เร็วเฉลี่ย ${70} กม./ชม. ถ้าไม่มีใครเตือน คนขับเสียเวลาราว 1 ชม. กว่าจะเจอถนนปิดแล้วอ้อม</p>` +
+    `<h3>ทางหลวง</h3><p>รถวิ่งเฉลี่ย 70 กม./ชม. ตามทางที่สั้นที่สุดที่ยังเปิดอยู่ ถ้าไม่มีใครเตือน คนขับจะเสียเวลาราว 1 ชม. กว่าจะเจอถนนปิดแล้วหาทางอ้อม แต่ถ้าใช้แผนของ LoadNext คนขับจะรู้ทางเลี่ยงตั้งแต่ก่อนออก กดปุ่มปิดเพื่อลองจำลองอุบัติเหตุตั้งแต่เวลาที่เลือกอยู่</p>` +
     `<div class="scroll"><table><thead><tr><th>ถนน</th><th>ช่วง</th><th>ระยะ</th><th>เวลาขับ</th><th>สถานะ</th><th></th></tr></thead><tbody>${roads}</tbody></table></div>`);
   document.querySelectorAll("#body [data-road]").forEach((b) => (b.onclick = () => { $("modal").close(); toggleRoad(b.dataset.road); }));
 }
@@ -1717,7 +1766,7 @@ $("about").onclick = () => {
     `<h3>LoadNext ทำอะไร</h3><ol class="steps"><li>จำลองทั้งเครือข่ายของคืนนี้ทีละ 10 นาที (18:00–10:00)</li>` +
     `<li>ชี้ว่าศูนย์ไหนจะคัดไม่ทัน รถเที่ยวไหนจะล้น ถนนไหนปิด</li><li>ลอง 5 แผนรับมือทั้งคืน แล้วแนะนำแผนที่คุ้มที่สุด</li></ol>` +
     `<div class="highlight"><b>ไม่ทำให้ใครแย่ลง</b><br>แผนที่ทำให้ลูกค้าพื้นที่ใดรอนานกว่าเดิมจะไม่ถูกแนะนำ เช่น ขนของกรุงเทพฯ ไปเทที่วังน้อย จนรถไปเชียงใหม่และสุราษฎร์ฯ ออกไม่ทัน</div>` +
-    `<h3>ลองใช้</h3><ul><li>ค้นหาจังหวัดบนแผนที่ แล้วเลือกเหตุการณ์ของพื้นที่นั้น</li><li>กด "หาแผนรับมือ" เพื่อเทียบ 5 แผน</li><li>คลิกถนนเพื่อปิด · คลิกศูนย์เพื่อดูของที่ค้าง</li></ul>` +
+    `<h3>ลองใช้</h3><ul><li>ค้นหาจังหวัดบนแผนที่ แล้วเลือกเหตุการณ์ของพื้นที่นั้น</li><li>กด "หาแผนรับมือ" เพื่อเทียบ 5 แผน</li><li>คลิกถนนเพื่อลองปิด · คลิกจังหวัดเพื่อดูว่าได้ของจากศูนย์ไหน · คลิกศูนย์เพื่อดูของที่ค้าง</li></ul>` +
     `<h3>ที่มาของข้อมูล</h3>${SOURCES}<p class="note">กำลังคัด รถ และตารางรถรายศูนย์เป็นค่าประมาณ เดโมนี้เป็นกรณีศึกษาเพื่อการประกวด ไม่เกี่ยวข้องหรือได้รับการรับรองจาก Flash Express</p>` +
     `<button class="primary" id="try">ลองเหตุเครื่องคัดแยกเสีย</button>`);
   $("try").onclick = () => { $("modal").close(); reset(); toast("เครื่องคัดแยกกรุงเทพฯ เสีย · กด หาแผนรับมือ เพื่อดูทางเลือก"); };
@@ -1746,8 +1795,8 @@ $("modal").onclick = (e) => {
 };
 $("sort").onchange = drawTable;
 $("home").onclick = () => window.scrollTo({ top: 0, behavior: "smooth" });
-$("zoomIn").onclick = () => map?.zoomIn(0.75);
-$("zoomOut").onclick = () => map?.zoomOut(0.75);
+$("zoomIn").onclick = () => map?.zoomIn(1);
+$("zoomOut").onclick = () => map?.zoomOut(1);
 $("fit").onclick = fitArea;
 $("time").oninput = (e) => { stop(); S.i = +e.target.value; render(); };
 $("surge").oninput = (e) => { $("surgeVal").textContent = `+${e.target.value}%`; };
