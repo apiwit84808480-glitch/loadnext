@@ -58,7 +58,8 @@ i{display:inline-flex;flex-shrink:0}i svg{width:19px;height:19px}
 .key{position:absolute;left:12px;bottom:12px;z-index:1000;padding:6px 11px;border-radius:8px;background:#fffffff2;font-size:13px;color:#555f79;gap:8px;max-width:calc(100% - 200px);box-shadow:0 1px 4px #25334c1a}.key span{width:26px;border-top:2px dashed #7257ed;flex-shrink:0}
 .timeline{padding:12px 18px;gap:16px;position:sticky;bottom:0;z-index:5;background:white;border-top:1px solid var(--line)}
 .now{display:flex;flex-direction:column;line-height:1.2;min-width:72px}.now strong{font-size:20px;color:var(--purple);font-variant-numeric:tabular-nums}.now span,.track div{font-size:12px;color:var(--soft)}
-.track{flex:1}.track div{display:flex;justify-content:space-between}.track input{width:100%;margin:0;accent-color:var(--purple);height:22px}
+.track{flex:1}.track div{display:flex;justify-content:space-between;align-items:center}
+.track select{appearance:none;-webkit-appearance:none;min-height:0;height:26px;padding:0 20px 0 7px;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%236045ed' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 6px center/9px 6px!important;border:1px solid #cfd5e2;border-radius:7px;font-size:12px;font-weight:600;color:var(--ink);cursor:pointer;font-variant-numeric:tabular-nums}.track select:hover{border-color:#ab9cff}.track input{width:100%;margin:0;accent-color:var(--purple);height:22px}
 #play{min-width:96px}#reset{min-height:43px}
 .scenario{padding:20px 22px}.scenario>p{font-size:14px;margin:4px 0 12px}#choices{display:grid;gap:9px}
 .area{margin-top:12px;padding:11px 13px;border-radius:12px;background:#f6f7fb;font-size:14px;color:var(--soft);display:flex;gap:10px;align-items:flex-start}.area b{color:var(--ink);font-size:16px}.area div{flex:1}.area button{font-size:13px;color:var(--purple);white-space:nowrap;padding:2px 0}
@@ -116,7 +117,7 @@ dialog{width:min(780px,94vw);border:0;border-radius:20px;color:inherit;max-heigh
 <div class="timeline">
 <button class="primary" id="play"></button>
 <div class="now"><strong id="clock"></strong><span>เวลาจำลอง</span></div>
-<div class="track"><input aria-label="เวลาจำลอง" type="range" id="time" min="0" max="96" step="1" value="18"><div><span>18:00</span><span>22:00</span><span>02:00</span><span>06:00</span><span>10:00</span></div></div>
+<div class="track"><input aria-label="เวลาจำลอง" type="range" id="time" min="0" max="96" step="1" value="18"><div class="ticks"><select id="from" aria-label="แถบเวลาเริ่มที่" title="เลือกเวลาเริ่มของแถบเวลา"></select><span>22:00</span><span>02:00</span><span>06:00</span><select id="to" aria-label="แถบเวลาจบที่" title="เลือกเวลาจบของแถบเวลา"></select></div></div>
 <button class="secondary" id="reset"><i data-icon="reset"></i>เริ่มใหม่</button>
 </div></section>
 <section class="panel scenario"><h2><i data-icon="sliders"></i>จำลองสถานการณ์</h2>
@@ -1068,7 +1069,7 @@ const PLAN_INFO = {
 const ORDER = ["none", "D", "A", "B", "C"];
 
 const DEFAULT = { on: ["sorter:BKK"], i: 18 };
-const S = { on: new Set(DEFAULT.on), surge: 0.4, custom: [], i: DEFAULT.i, goal: "balance", applied: null, none: null, res: null, plans: {}, scn: null, input: 0, area: null };
+const S = { on: new Set(DEFAULT.on), surge: 0.4, custom: [], i: DEFAULT.i, goal: "balance", applied: null, none: null, res: null, plans: {}, scn: null, input: 0, area: null, view: { from: 0, to: HORIZON / STEP } };
 let timer = null, noticeTimer = null;
 
 function scenario() {
@@ -1165,6 +1166,7 @@ const TH = HAS_MAP ? L.latLngBounds([5.6, 97.3], [20.5, 105.7]) : null;
 const SIDE = { CNX: "r", PHS: "l", KKC: "r", NMA: "r", NSN: "l", WNY: "l", BKK: "bl", CBI: "r", SNI: "r" };
 const TOKEN = { line: "#7359ee", detour: "#ec941b", move: "#069b78" };
 let map = null, tiles = false;
+const AREA = [[-4, 86], [36, 117]];
 const levels = {};
 const LAND = "#f2efe9";
 const TOUCH = matchMedia("(pointer: coarse)").matches, HOVER = matchMedia("(hover: hover)").matches;
@@ -1177,11 +1179,11 @@ function initMap() {
     return;
   }
   map = L.map("drawing", { zoomControl: false, zoomSnap: 0.25, zoomDelta: 1, wheelPxPerZoomLevel: 40, minZoom: 4.5, maxZoom: 11,
-    maxBounds: [[-3, 87], [29, 116]], maxBoundsViscosity: 1, bounceAtZoomLimits: false, dragging: !TOUCH });
+    maxBounds: AREA, maxBoundsViscosity: 1, bounceAtZoomLimits: false, dragging: !TOUCH });
   map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
   map.attributionControl.addAttribution('© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>');
   // the land sits under the street tiles, so the map never flashes white while tiles load
-  for (const [name, z] of [["land", 150], ["provinces", 300], ["plabels", 390], ["roads", 410], ["trucks", 590]]) map.createPane(name).style.zIndex = z;
+  for (const [name, z] of [["land", 150], ["basemap", 160], ["provinces", 300], ["plabels", 390], ["roads", 410], ["trucks", 590]]) map.createPane(name).style.zIndex = z;
   map.getPane("plabels").style.pointerEvents = "none";
   map.fitBounds(TH, { padding: [8, 8], animate: false });
   L.polygon(PROV.flatMap((p) => shape(p.iso)), { pane: "land", color: LAND, weight: 1.5, fillColor: LAND, fillOpacity: 1, interactive: false, smoothFactor: 0.6 }).addTo(map);
@@ -1250,7 +1252,7 @@ function mapPopup(at, html, action) {
   const box = document.createElement("div");
   box.innerHTML = html;
   box.querySelector("button")?.addEventListener("click", () => { map.closePopup(); action(); });
-  L.popup({ className: "mpop", maxWidth: 270, autoPanPaddingTopLeft: [12, 70], autoPanPaddingBottomRight: [12, 48] }).setLatLng(at).setContent(box).openOn(map);
+  L.popup({ className: "mpop", maxWidth: 270, autoPanPaddingTopLeft: [12, 64], autoPanPaddingBottomRight: [60, 48] }).setLatLng(at).setContent(box).openOn(map);
 }
 function provPopup(p, at) {
   const h = HUB[p.hub], late = S.res.byDest[h.id];
@@ -1280,7 +1282,17 @@ function tryTiles() {
     if (settled) return;
     settled = true;
     tiles = true;
-    L.tileLayer(url, { maxZoom: 14, keepBuffer: 4 }).addTo(map);
+    // a coarse copy of the whole region sits under the detailed tiles, so a pan never shows
+    // an empty patch while tiles load; its 20 tiles are fetched up front
+    L.tileLayer(url, { pane: "basemap", minNativeZoom: 5, maxNativeZoom: 5, bounds: AREA, keepBuffer: 20 }).addTo(map);
+    for (let x = 23; x <= 26; x++) for (let y = 12; y <= 16; y++) new Image().src = `https://tile.openstreetmap.org/5/${x}/${y}.png`;
+    L.tileLayer(url, { maxZoom: 14, keepBuffer: 6, updateWhenIdle: false })
+      .on("tileerror", (e) => {
+        // try a failed tile once more before leaving the coarse copy showing
+        if (e.tile.dataset.retry) return;
+        e.tile.dataset.retry = 1;
+        setTimeout(() => (e.tile.src = e.tile.src + "?retry"), 1500);
+      }).addTo(map);
     map.setMaxZoom(14);
     $("map").classList.add("tiles");
     updateMap(true);
@@ -1799,6 +1811,29 @@ $("zoomIn").onclick = () => map?.zoomIn(1);
 $("zoomOut").onclick = () => map?.zoomOut(1);
 $("fit").onclick = fitArea;
 $("time").oninput = (e) => { stop(); S.i = +e.target.value; render(); };
+
+// the time bar can show any part of the night, on the hour
+const ON_HOUR = Array.from({ length: HORIZON / 60 + 1 }, (_, k) => (k * 60) / STEP);
+function drawWindow() {
+  const { from, to } = S.view;
+  const opt = (v, off) => `<option value="${v}"${off ? " disabled" : ""}>${clock(v * STEP)}</option>`;
+  $("from").innerHTML = ON_HOUR.map((v) => opt(v, v >= to)).join("");
+  $("to").innerHTML = ON_HOUR.map((v) => opt(v, v <= from)).join("");
+  $("from").value = from;
+  $("to").value = to;
+  $("time").min = from;
+  $("time").max = to;
+  document.querySelectorAll(".ticks span").forEach((el, k) => (el.textContent = clock(Math.round(from + ((to - from) * (k + 1)) / 4) * STEP)));
+}
+function setWindow(from, to) {
+  stop();
+  S.view = { from, to };
+  S.i = Math.min(to, Math.max(from, S.i));
+  drawWindow();
+  render();
+}
+$("from").onchange = (e) => setWindow(+e.target.value, S.view.to);
+$("to").onchange = (e) => setWindow(S.view.from, +e.target.value);
 $("surge").oninput = (e) => { $("surgeVal").textContent = `+${e.target.value}%`; };
 $("surge").onchange = (e) => { S.surge = +e.target.value / 100; recompute(); render(); };
 
@@ -1808,7 +1843,7 @@ function reset() {
   S.custom = [];
   S.surge = 0.4;
   $("surge").value = 40;
-  S.i = DEFAULT.i;
+  S.i = Math.min(S.view.to, Math.max(S.view.from, DEFAULT.i));
   S.goal = "balance";
   S.area = null;
   q.value = "";
@@ -1819,19 +1854,20 @@ function reset() {
   render(true);
   fitArea();
 }
-$("reset").onclick = () => { reset(); toast("เริ่มใหม่ที่ 21:00 · เครื่องคัดแยกกรุงเทพฯ เสีย"); };
+$("reset").onclick = () => { reset(); toast(`เริ่มใหม่ที่ ${clock(S.i * STEP)} · เครื่องคัดแยกกรุงเทพฯ เสีย`); };
 $("play").onclick = () => {
   if (timer) { stop(); return; }
-  if (S.i >= STEPS) { S.i = 0; render(true); }
+  if (S.i >= S.view.to) { S.i = S.view.from; render(true); }
   $("play").innerHTML = playLabel(true);
   $("play").setAttribute("aria-pressed", "true");
-  timer = setInterval(() => { S.i++; render(); if (S.i >= STEPS) stop(); }, 320);
+  timer = setInterval(() => { S.i++; render(); if (S.i >= S.view.to) stop(); }, 320);
 };
 
 stop();
 recompute();
 initMap();
 drawChoices();
+drawWindow();
 render(true);
 
 })();
