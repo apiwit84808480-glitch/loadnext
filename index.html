@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LoadNext 3.0 | ศูนย์ควบคุมเครือข่ายพัสดุ</title>
-<meta name="claude:search" content="A Thai-language night-shift control room for a parcel network: a dark map of Thailand with each carrier's sorting hubs, trucks moving between them, and road closures. Pick a carrier, add events such as a sorter breakdown or a flooded highway, and compare five response plans by late parcels and extra cost. Looks like a logistics dispatch dashboard.">
+<meta name="claude:search" content="A Thai-language night-shift control room for a parcel network: a dark map of Thailand with each carrier's sorting hubs, trucks moving between them, and road closures. Pick a carrier and the whole page fades into its colours; add events such as a sorter breakdown or a flooded highway, follow a four-step guided tour, and compare five response plans as bars of late parcels and extra cost. A custom company can place its own hubs on a map. Looks like a logistics dispatch dashboard.">
 <meta name="theme-color" content="#171b18"><meta name="description" content="จำลองเครือข่ายพัสดุ ปิดเส้นทาง และเปรียบเทียบแผนรับมือของศูนย์คัดแยกในประเทศไทย">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
 <style>*{box-sizing:border-box}
@@ -146,18 +146,175 @@ dialog{border:1px solid #a8b3a5;border-radius:11px;max-width:900px}.dialoghead{b
 /* street tiles turned to night: OpenStreetMap's standard tiles, inverted and muted to sit under the
    dark network (no key needed, unlike most dark basemaps) */
 .tiles .leaflet-tile-pane,.tiles .leaflet-basemap-pane{filter:invert(1) hue-rotate(180deg) brightness(.82) contrast(.88) saturate(.35)}
-.netart .road,.netart .grid{fill:none;stroke:#e9d46a;stroke-opacity:.75;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.netart .grid{stroke:#8f9a90;stroke-opacity:.35;stroke-width:1.2}
-.netart .hubdot{fill:#d9dfd3}.netart .hubdot.main{fill:#ffda28}.netart .hubdot.guess{fill:none;stroke:#d9dfd3;stroke-width:1.2;stroke-dasharray:2 2}
+
+/* ---------- brand layer ----------
+   app.js sets --brand (the company's colour) and --brand-ink (the text colour that reads on it) on
+   :root. Both are registered colours, so switching company fades every surface, the map and the
+   logo from one brand to the next. Everything below is mixed from those two. Status colours
+   (normal / near full / over) never follow the brand: they mean the same thing for every company. */
+@property --brand{syntax:"<color>";inherits:true;initial-value:#ffd60a}
+@property --brand-ink{syntax:"<color>";inherits:true;initial-value:#151515}
+:root{--brand:#ffd60a;--brand-ink:#151515;transition:--brand .9s cubic-bezier(.45,0,.2,1),--brand-ink .9s cubic-bezier(.45,0,.2,1);
+  --night:color-mix(in oklab,var(--brand) 13%,#111513);
+  --night-2:color-mix(in oklab,var(--brand) 9%,#1d2420);
+  --night-line:color-mix(in oklab,var(--brand) 28%,#3a443d);
+  --land:color-mix(in oklab,var(--brand) 8%,#343e39);
+  --deep:color-mix(in oklab,var(--brand) 52%,#000);
+  --glow:color-mix(in oklab,var(--brand) 80%,#fff);
+  --route:color-mix(in oklab,var(--brand) 88%,#fff);
+  --zone:color-mix(in oklab,var(--brand) 62%,#a7aea8);
+  --brand-dim:color-mix(in oklab,var(--brand) 85%,#000);
+  --wash:color-mix(in oklab,var(--brand) 16%,#fff);
+  --wash-2:color-mix(in oklab,var(--brand) 7%,#fff);
+  --paper:color-mix(in oklab,var(--brand) 5%,#f2f3ef);
+  --purple:var(--deep);--yellow:var(--brand)}
+:root.snap,:root.snap *{transition:none!important}
+@media(prefers-reduced-motion:reduce){:root{transition:none}}
+body{background:var(--paper)}
+body>header{background:var(--brand);color:var(--brand-ink)}
+.brand{color:var(--brand-ink);gap:10px}
+.brand small{color:var(--brand-ink);border-color:color-mix(in oklab,var(--brand-ink) 45%,transparent);font:700 12px/1.3 Figures,sans-serif;letter-spacing:.4px;padding:2px 5px}
+.brand .word{letter-spacing:-1.1px}
+nav button{color:color-mix(in oklab,var(--brand-ink) 72%,var(--brand))}
+nav button:hover,nav button.active{color:var(--brand-ink)}
+nav button.active:after{background:var(--brand-ink)}
+.demo{background:color-mix(in oklab,var(--brand-ink) 9%,var(--brand));border-color:color-mix(in oklab,var(--brand-ink) 28%,var(--brand));color:var(--brand-ink)}
+.demo b{background:var(--brand-ink)}
+.heading{background:var(--night)}
+.network .paneltop{background:var(--night);border-bottom-color:var(--night-line)}
+.network .paneltop h2 i{color:var(--glow)}
+.dialoghead{background:var(--night)}
+.dialoghead button{background:color-mix(in oklab,var(--brand) 20%,#2c342f)}
+.goal[aria-pressed=true]{background:var(--night);border-color:var(--night)}
+#map,#drawing{background:var(--night-2)}
+.hub.main-hub .dot{box-shadow:0 0 0 4px color-mix(in oklab,var(--brand) 60%,transparent)}
+.hub.main-hub .plate{border-color:var(--brand)}
+.key>span{background:var(--route)}
+#coBtn{background:var(--brand);color:var(--brand-ink);border:1px solid color-mix(in oklab,var(--brand) 70%,#fff)}
+#coBtn:hover{color:var(--brand-ink);filter:brightness(1.06)}
+#coNote a,#coNote button{color:var(--glow)}
+.primary{background:var(--brand);color:var(--brand-ink)}
+.primary:hover{background:var(--brand-dim);color:var(--brand-ink)}
+#plans{background:var(--brand);border-color:var(--brand-dim);color:var(--brand-ink)}
+#plans:hover{background:var(--brand-dim)}
+.timeline .primary{background:var(--night);color:#fff}
+.timeline .primary:hover{background:color-mix(in oklab,var(--brand) 28%,#141916);color:#fff}
+.track input,.surge input,.form input[type=range]{accent-color:var(--brand-dim)}
+.choice[aria-pressed=true]{background:var(--wash)}
+.choice[aria-pressed=true] b{background:var(--brand);border-color:var(--brand-dim)}
+.choice[aria-pressed=true] b:before{color:var(--brand-ink)}
+.choice:hover{background:var(--wash-2)}
+.area{background:var(--wash-2);border-color:color-mix(in oklab,var(--brand) 22%,#e1e7dd)}
+.surge{background:var(--wash);color:var(--deep)}
+.highlight{background:var(--wash-2);border-left-color:var(--brand);color:var(--ink)}
+.badge.best{background:var(--brand);color:var(--brand-ink)}
+.steps li:before{background:var(--wash);color:var(--deep)}
+.details th{background:var(--wash-2)}
+.netart .road,.netart .grid{fill:none;stroke:var(--route);stroke-opacity:.8;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.netart .grid{stroke:#8f9a90;stroke-opacity:.35;stroke-width:1.2}
+.netart .hubdot{fill:#d9dfd3}.netart .hubdot.main{fill:var(--brand)}.netart .hubdot.guess{fill:none;stroke:#d9dfd3;stroke-width:1.2;stroke-dasharray:2 2}
+
+/* the logo: a route through three hubs that spells N for Next, drawn in the company's colour on a
+   tile of its text colour. It redraws itself when the company changes. */
+.brandmark{width:36px;height:36px}.brandmark svg{width:36px;height:36px;overflow:visible}
+.brandmark .tile{fill:var(--brand-ink)}.brandmark .route{fill:none;stroke:var(--brand);stroke-width:4.2;stroke-linecap:round;stroke-linejoin:round}
+.brandmark .stop{fill:var(--brand)}.brandmark .hubring{fill:var(--brand-ink);stroke:var(--brand);stroke-width:2.6}
+.brandmark.draw .route{stroke-dasharray:60;animation:draw .9s cubic-bezier(.3,0,.2,1) both}
+.brandmark.draw .hubring,.brandmark.draw .stop{animation:pop .45s cubic-bezier(.3,1.6,.5,1) both}
+.brandmark.draw circle:nth-of-type(2){animation-delay:.25s}.brandmark.draw circle:nth-of-type(3){animation-delay:.55s}
+.brandmark circle{transform-box:fill-box;transform-origin:center}
+@keyframes draw{from{stroke-dashoffset:60}to{stroke-dashoffset:0}}
+@keyframes pop{from{transform:scale(0)}}
+@media(max-width:680px){.brandmark,.brandmark svg{width:30px;height:30px}}
+@media(prefers-reduced-motion:reduce){.brandmark.draw .route,.brandmark.draw circle{animation:none}}
+
+/* ---------- plans: the answer first, then the five plans side by side as bars ---------- */
+#body .p-scn{font-size:14px;color:var(--soft);margin:0 0 10px}
+.verdict{display:grid;grid-template-columns:minmax(0,1.4fr) auto auto auto;gap:12px 26px;align-items:center;padding:16px 18px;border-radius:9px;background:var(--night);color:#fff;margin:0 0 14px}
+.verdict small{display:block;font-size:12px;font-weight:600;color:color-mix(in oklab,var(--brand) 45%,#c9d0c7)}
+.v-name b{display:block;font-size:25px;line-height:1.25}.v-name span{display:block;font-size:13px;color:#d3d9d0}
+.v-num strong{display:block;font:700 31px/1.15 Figures,"Noto Sans Thai";font-variant-numeric:tabular-nums;white-space:nowrap}
+.v-num s{color:#9aa49b;font-size:20px;text-decoration-thickness:2px;margin-right:2px}
+.v-num span{font-size:12px;color:#d3d9d0}.verdict .good{color:#7fe0b8;font-weight:600}
+.verdict .v-go{min-height:48px;padding:9px 22px;font-size:16px;font-weight:700;margin:0}
+.verdict.ok{grid-template-columns:1fr}.verdict.warn{grid-template-columns:1fr auto;background:#3a2a14}
+.pcompare{margin-top:12px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.p-head,.prow{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr) 72px;gap:4px 16px;align-items:center;padding:9px 14px}
+.p-head{font-size:12px;font-weight:600;color:var(--soft);background:var(--wash-2);padding-block:7px}
+.prow{border-top:1px solid var(--line);background:#fff;transition:background .2s}
+.prow:hover{background:var(--wash-2)}.prow.best{background:var(--wash-2);box-shadow:inset 4px 0 0 var(--brand)}
+.p-name{justify-content:flex-start;text-align:left;gap:11px;padding:4px 0;min-height:46px;color:var(--ink);font-weight:400}
+.p-name:hover{color:var(--ink)}
+.p-name>i{width:34px;height:34px;border-radius:8px;background:var(--wash);color:var(--deep);display:grid;place-items:center}.p-name>i svg{width:18px;height:18px}
+.p-name b{display:block;font-size:15px;line-height:1.35}.p-name small{display:block;font-size:12px;color:var(--soft);line-height:1.4}
+.p-name em{font-style:normal;font-size:12px;font-weight:600}.p-name .safe{color:var(--green)}.p-name .risk{color:var(--red)}
+.p-name .badge{font-style:normal;font-size:11px;padding:1px 7px;vertical-align:2px}
+.p-name[aria-expanded=true] small{color:var(--deep)}
+.p-bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;align-items:center}
+.p-bar span{height:10px;background:#edf0eb;border-radius:2px;overflow:hidden}
+.p-bar em{display:block;height:100%;border-radius:0 4px 4px 0;transform-origin:left;animation:grow .7s cubic-bezier(.3,0,.2,1) both}
+.p-bar.late em{background:#d74442}.p-bar.cost em{background:#5d6b62}
+.p-bar b{font:700 18px/1 Figures,"Noto Sans Thai";font-variant-numeric:tabular-nums;min-width:58px;text-align:right}
+@keyframes grow{from{transform:scaleX(0)}}
+.prow .p-go{min-height:40px;padding:6px 12px;font-size:14px;margin:0}
+.p-more{grid-column:1/-1;padding:2px 0 8px 45px;font-size:14px}#body .p-more p{margin:2px 0 6px;font-size:14px}
+.p-how{margin-top:14px;font-size:13px;color:var(--soft)}.p-how summary{cursor:pointer;font-weight:600;color:var(--deep)}#body .p-how ul{font-size:13px}.p-how li{margin:4px 0}
+@media(max-width:680px){.verdict{grid-template-columns:1fr 1fr;gap:10px 14px;padding:14px}.v-name,.verdict .v-go{grid-column:1/-1}.v-name b{font-size:22px}.v-num strong{font-size:25px}
+.p-head{display:none}.prow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:4px 12px;padding:10px 12px}.p-name{grid-column:1/-1}
+.p-bar{grid-template-columns:1fr;gap:3px}.p-bar:before{content:attr(data-l);font-size:11px;color:var(--soft);order:-2}.p-bar b{text-align:left;order:-1}.p-more{padding-left:0}}
+@media(prefers-reduced-motion:reduce){.p-bar em{animation:none}}
+
+/* ---------- guided tour ---------- */
+.tourbtn{min-height:34px;padding:5px 12px;border-radius:4px;border:1px solid color-mix(in oklab,var(--brand) 55%,#fff);color:var(--glow);font-size:13px;gap:7px;background:transparent}
+.tourbtn:hover{background:color-mix(in oklab,var(--brand) 18%,transparent);color:#fff}.tourbtn svg{width:12px;height:12px}
+.coach{position:fixed;right:18px;bottom:18px;z-index:1500;width:min(340px,calc(100vw - 16px));padding:15px 16px 14px;border-radius:10px;background:var(--night);color:#fff;
+  border:1px solid var(--night-line);box-shadow:0 14px 40px #0b0f0c66;animation:rise .35s cubic-bezier(.3,0,.2,1) both}
+.coach b{display:block;font-size:18px;line-height:1.35;margin-top:6px}.coach p{color:#d8ded5;font-size:14px;line-height:1.55;margin:4px 0 12px}
+.coach-dots{display:flex;align-items:center;gap:5px;font-size:12px;color:#b7c0b4}.coach-dots span{margin-left:6px}
+.coach-dots i{width:22px;height:4px;border-radius:2px;background:#ffffff2e}.coach-dots i.done{background:var(--glow)}.coach-dots i.now{background:var(--brand)}
+.coach-btns{display:flex;gap:8px;justify-content:flex-end}.coach .secondary{background:transparent;color:#e5eae2;border-color:#ffffff40;min-height:38px;padding:6px 12px;font-size:13px}
+.coach .secondary:hover{color:#fff;border-color:#ffffff90}.coach .primary{min-height:40px}
+.tour-target{outline:3px solid var(--brand);outline-offset:3px;animation:beacon 1.5s ease-in-out infinite}
+.timeline.tour-target{outline-offset:-4px}
+@keyframes beacon{50%{outline-color:color-mix(in oklab,var(--brand) 25%,transparent)}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+@media(max-width:680px){.coach{top:8px;bottom:auto;right:8px}.tourbtn{min-height:32px}}
+@media(prefers-reduced-motion:reduce){.tour-target,.coach{animation:none}}
+
+/* ---------- a company's own hubs: a small map to click on, and the list of hubs placed ---------- */
+.ownhubs{margin:-6px 0 16px;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--wash-2)}
+.ownmap{isolation:isolate;height:380px;border-radius:6px;background:var(--night-2);margin-bottom:10px;cursor:crosshair}
+.ownmap .leaflet-interactive{cursor:pointer}
+.ownadd{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.ownadd select{flex:1;min-width:200px;min-height:44px}.ownadd .secondary{min-height:44px}
+.ownadd .linkish{font-size:13px}
+.form .ownmsg{min-height:21px;margin:6px 0 6px;font-size:13px;color:var(--deep)}
+.ownlist{list-style:none;padding:0!important;margin:0!important;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px}
+.ownlist li{display:grid;grid-template-columns:26px minmax(0,1fr) 36px 36px;grid-template-rows:auto auto;column-gap:6px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:6px;padding:5px 6px}
+.ownlist li.fresh{animation:fresh 1.4s ease-out}
+@keyframes fresh{from{background:var(--wash);border-color:var(--brand)}}
+.ownlist .num{grid-column:1;grid-row:1/3;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#e8ece6;color:#2b352e;font:700 12px/1 Figures,sans-serif}
+.ownlist .num.main{background:var(--brand);color:var(--brand-ink)}
+.form .ownlist input{grid-column:2;grid-row:1;height:32px;font-size:15px;padding:0 8px;border-radius:4px}
+.ownlist small{grid-column:2;grid-row:2;font-size:12px;color:var(--soft);line-height:1.5}
+.ownlist .star{grid-column:3}.ownlist .del{grid-column:4}.ownlist .star,.ownlist .del{grid-row:1/3;width:36px;height:36px;border-radius:4px;font-size:18px;color:#5d6a61}
+.ownlist .star[aria-pressed=true]{color:var(--deep)}.ownlist .star:hover,.ownlist .del:hover{background:var(--wash)}
+.ownlist .del:disabled{opacity:.3;cursor:default;background:none}
+.ohub{background:none;border:0}
+.ohub span{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;background:var(--brand);color:var(--brand-ink);font:700 11px/1 Figures,sans-serif;border:2px solid #101511;box-shadow:0 1px 4px #0009}
+.ohub.main span{inset:-5px;font-size:15px}
+.ohub em{position:absolute;left:calc(100% + 8px);top:50%;transform:translateY(-50%);font-style:normal;white-space:nowrap;font-size:12px;font-weight:700;color:#fff;background:#101511cc;padding:1px 7px;border-radius:3px}
+.ohub.fresh span{animation:pop .45s cubic-bezier(.3,1.6,.5,1) both}
+@media(max-width:680px){.ownmap{height:260px}.ownlist{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.ownlist li.fresh,.ohub.fresh span{animation:none}}
 </style>
 </head>
 <body>
 <header><div class="wrap top">
-<div class="brand"><span class="brandmark" aria-hidden="true"><svg viewBox="0 0 40 40"><path fill="#ffda28" d="M2 11 20 1l18 10-18 10z"/><path fill="#f1e6a6" d="m2 16 18 10 18-10v7L20 33 2 23z"/><path fill="#c9a91c" d="M2 27l18 10 18-10v4l-18 10L2 31z"/></svg></span><span>LoadNext</span><small>3.0</small></div>
+<div class="brand"><span class="brandmark" id="logoMark" aria-hidden="true"><svg viewBox="0 0 40 40"><rect class="tile" width="40" height="40" rx="10"/><path class="route" pathLength="60" d="M11.5 29V12.5l17 15V11m-4.5 4.5 4.5-4.5 4.5 4.5"/><circle class="stop" cx="11.5" cy="29" r="3.6"/><circle class="hubring" cx="11.5" cy="12.5" r="3.1"/><circle class="hubring" cx="28.5" cy="27.5" r="3.1"/></svg></span><span class="word">LoadNext</span><small>3.0</small></div>
 <nav><button class="active" id="home"><i data-icon="grid"></i><span class="full">ภาพรวมเครือข่าย</span><span class="short">ภาพรวม</span></button><button id="compare"><i data-icon="bars"></i>แผนรับมือ</button><button id="fleetNav"><i data-icon="truck"></i><span class="full">รถและเส้นทาง</span><span class="short">รถและถนน</span></button><button id="about"><i data-icon="info"></i><span class="full">รู้จัก LoadNext</span><span class="short">เกี่ยวกับ</span></button></nav>
 <span class="demo"><b></b> โหมดจำลอง<span class="case" id="caseName">&nbsp;· ข้อมูล Flash Express</span></span>
 </div></header>
 <main class="wrap">
-<div class="heading"><div class="netart" id="netArt" aria-hidden="true"></div><div class="headcopy"><div class="country-label"><span class="thai-flag"></span>ประเทศไทย <span class="country-sep">/</span> THAILAND</div><div class="titlerow"><h1>ศูนย์ควบคุมเครือข่ายพัสดุ</h1><div class="copick"><button class="co" id="coBtn" aria-haspopup="true" aria-expanded="false" aria-controls="companies"></button><div class="comenu" id="companies" role="group" aria-label="เลือกข้อมูลบริษัทขนส่ง" hidden></div></div></div><details class="sourcesfold"><summary>ที่มาของข้อมูลและสมมติฐาน</summary><small id="coNote"></small></details></div></div>
+<div class="heading"><div class="netart" id="netArt" aria-hidden="true"></div><div class="headcopy"><div class="country-label"><span class="thai-flag"></span>ประเทศไทย <span class="country-sep">/</span> THAILAND</div><div class="titlerow"><h1>ศูนย์ควบคุมเครือข่ายพัสดุ</h1><div class="copick"><button class="co" id="coBtn" aria-haspopup="true" aria-expanded="false" aria-controls="companies"></button><div class="comenu" id="companies" role="group" aria-label="เลือกข้อมูลบริษัทขนส่ง" hidden></div></div><button class="tourbtn" id="tourBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z" fill="currentColor"/></svg>ลองใช้ใน 4 ขั้น</button></div><details class="sourcesfold"><summary>ที่มาของข้อมูลและสมมติฐาน</summary><small id="coNote"></small></details></div></div>
 <section id="metrics" aria-label="ตัวชี้วัด"></section>
 <div class="workspace">
 <section class="panel network">
@@ -187,6 +344,7 @@ dialog{border:1px solid #a8b3a5;border-radius:11px;max-width:900px}.dialoghead{b
 <footer><span>LoadNext 3.0 · เดโมเพื่อการประกวด · ตัวเลขของแต่ละบริษัทเป็นค่าประมาณจากข่าวและสมมติฐาน · ไม่ได้เกี่ยวข้องหรือได้รับการรับรองจากบริษัทขนส่งใด</span><button id="method">วิธีคำนวณและที่มาของข้อมูล</button></footer>
 </main>
 <dialog id="modal" aria-labelledby="dialogTitle"><div class="dialoghead"><h2 id="dialogTitle"></h2><button id="close" aria-label="ปิด">×</button></div><div id="body"></div></dialog>
+<div id="coach" class="coach" role="region" aria-label="ทัวร์แนะนำ" aria-live="polite" hidden></div>
 <div id="notice" role="status"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 <script>
@@ -1265,7 +1423,7 @@ return { STEP, HORIZON, START, LOAD, SPEED, DISCOVER, TRANSFER_AT, RATES, PENALT
 // LoadNext 3.0 page: the teammate's control-room design on top of the Flash-style network model,
 // drawn on a real map of Thailand's 77 provinces (Leaflet, boundaries embedded in geo.js).
 const { HUBS, HUB, ROADS, ROAD, PLACES, TRUCKS, ROUNDS, STEP, HORIZON, LOAD, RATES, clock, drive, path,
-  simulate, makePlans, available, fleet, sortCap, PENALTY, setNetwork, autoCap, NET, NETWORKS, NODES, cutoff, startBacklog, inflow, stuckAt, SORTER_UNTIL, OUTAGE_UNTIL } = M1;
+  simulate, makePlans, available, fleet, sortCap, PENALTY, setNetwork, autoCap, design, NET, NETWORKS, NODES, cutoff, startBacklog, inflow, stuckAt, SORTER_UNTIL, OUTAGE_UNTIL } = M1;
 const { PROVINCES, shape } = M0;
 
 const $ = (id) => document.getElementById(id);
@@ -1343,6 +1501,9 @@ const PLAN_INFO = {
   C: "LoadNext ลองผสมคนเสริม การย้ายงาน และรถเพิ่มรวม 60 แบบ จำลองทุกแบบทั้งคืน แล้วเลือกแบบที่คุ้มที่สุดตามเป้าหมาย",
 };
 const ORDER = ["none", "D", "A", "B", "C"];
+// what each plan is, in a few words, for the comparison rows
+const PLAN_TAG = { none: "ทำเหมือนทุกคืน", D: "จัดคิวใหม่ ไม่เสียเงินเพิ่ม", A: "เพิ่มคนและรถทุกจุดที่ล้น", B: "ย้ายงานไปช่วยคัดที่{main}", C: "LoadNext ลอง 60 แบบแล้วเลือกให้" };
+const PLAN_ICON = { none: "reset", D: "sliders", A: "truck", B: "hub", C: "layers" };
 
 const DEFAULT = { on: () => [`sorter:${NET.sorter}`], i: 18 };
 const S = { on: new Set(DEFAULT.on()), surge: 0.4, custom: [], i: DEFAULT.i, goal: "balance", applied: null, none: null, res: null, plans: {}, scn: null, input: 0, area: null, view: { from: 0, to: HORIZON / STEP } };
@@ -1381,17 +1542,51 @@ const lum = (hex) => {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 };
 const inkOn = (hex) => ((lum(hex) + 0.05) / 0.05 > 1.05 / (lum(hex) + 0.05) ? "#151515" : "#ffffff");
-const looks = (c) => {
-  const bg = /^#[0-9a-f]{6}$/i.test(c.color || "") ? c.color : "#6045ed";
-  return `--bg:${bg};--ink:${c.ink || inkOn(bg)};--ring:${c.ring || bg}`;
-};
+const colorOf = (c) => (/^#[0-9a-f]{6}$/i.test(c.color || "") ? c.color : "#6045ed");
+const looks = (c) => { const bg = colorOf(c); return `--bg:${bg};--ink:${c.ink || inkOn(bg)};--ring:${c.ring || bg}`; };
+// the whole page takes the company's colour: theme.css mixes every surface from --brand and
+// --brand-ink, and both fade (registered colours), so a switch sweeps from one brand to the next
+function paintBrand(c, instant) {
+  const root = document.documentElement, bg = colorOf(c);
+  if (instant) root.classList.add("snap");
+  root.style.setProperty("--brand", bg);
+  root.style.setProperty("--brand-ink", c.ink || inkOn(bg));
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", bg);
+  if (instant) { root.offsetWidth; requestAnimationFrame(() => root.classList.remove("snap")); return; }
+  // the logo redraws its route in the new colour
+  const mark = $("logoMark");
+  mark.classList.remove("draw");
+  mark.getBoundingClientRect();
+  mark.classList.add("draw");
+}
 S.company = companyOf(store.get(PICK, "flash")).id;
-// whose hub layout a company uses: its own for the five carriers, the one picked for a custom company
-const netOf = (c) => (NETWORKS[c.net] ? c.net : NETWORKS[c.id] ? c.id : "flash");
+// whose hub layout a company uses: its own for the five carriers; for a custom company, the hubs it
+// placed itself or the carrier layout it picked
+const netOf = (c) => (c.hubs?.length >= 2 ? registerOwn(`own:${c.id}`, c.hubs, c.main) : NETWORKS[c.net] ? c.net : NETWORKS[c.id] ? c.id : "flash");
+// names typed by the user go into the page as text inside markup, so markup characters are dropped
+const clean = (t) => String(t || "").replace(/[<>&"'`]/g, "").trim().slice(0, 20);
+
+// ---------- a company's own hubs ----------
+// hubs stand in the towns on the main highways (model.js NODES), so trucks can drive between them;
+// a click anywhere on the map, or a province picked from the list, takes the nearest such town
+const OWN_MAX = 16;
+const nearestTown = (at) => Object.keys(NODES).map((id) => [id, km(at, NODES[id])]).sort((a, b) => a[1] - b[1])[0];
+function registerOwn(key, hubs, main) {
+  const sig = JSON.stringify([hubs.map((h) => [h.id, h.name]), main]);
+  if (NETWORKS[key]?.sig === sig) return key;
+  NETWORKS[key] = { sig, main, sorter: main, outage: main, hubs: hubs.map((h) => ({ id: h.id, name: h.name, side: "r", src: [], seen: "ตำแหน่งที่บริษัทวางเอง",
+    full: h.name === NODES[h.id].name ? `ศูนย์คัดแยก${h.name}` : `ศูนย์คัดแยก${h.name} (ใกล้${NODES[h.id].name})` })) };
+  // tonight's events land on the company's own hubs: the sorter breakdown at its busiest regional
+  // hub, the power cut at the next busiest
+  const big = design(key).filter((h) => !h.main).sort((a, b) => b.share - a.share);
+  NETWORKS[key].sorter = big[0]?.id || main;
+  NETWORKS[key].outage = big[1]?.id || big[0]?.id || main;
+  return key;
+}
 
 function applyCompany() {
   const c = companyOf(S.company), net = netOf(c), was = { sorter: NET.sorter, shutdown: NET.outage };
-  const main = c.custom ? c.mainName || "ศูนย์หลัก" : null;
+  const main = c.custom && !c.hubs?.length ? c.mainName || "ศูนย์หลัก" : null;
   setNetwork({ net, daily: c.daily, capPct: c.capPct, cap: c.cap, spare: c.spare,
     names: main ? { [NETWORKS[net].main]: { name: main, full: `${main} (ศูนย์คัดแยกหลัก ตำแหน่งตามแบบของ ${companyOf(net).name})` } } : {} });
   // an event at the old network's usual hub, or at a hub this network lacks, moves to this network's usual hub
@@ -1403,16 +1598,16 @@ let coDrawn = false;
 function drawCompanies() {
   const c = companyOf(S.company);
   $("coBtn").className = "co";
-  // no colour fade on the first paint, so the button never flashes purple at load
-  $("coBtn").style.cssText = looks(c) + (coDrawn ? "" : ";transition:none");
-  if (!coDrawn) { $("coBtn").offsetWidth; $("coBtn").style.transition = ""; coDrawn = true; }
+  // no fade on the first paint: the page opens in the saved company's colours
+  paintBrand(c, !coDrawn);
+  coDrawn = true;
   $("coBtn").innerHTML = `<small>ข้อมูล</small>${esc(c.name)}`;
   $("companies").innerHTML = `<p>เลือกบริษัทขนส่ง</p>` + allCompanies().map((x) =>
     `<button class="co" style="${looks(x)}" data-co="${x.id}" aria-pressed="${x.id === c.id}">${esc(x.name)}</button>`).join("") +
     `<button class="co add" id="coAdd">+ เพิ่มบริษัท</button>`;
   const found = HUBS.filter((h) => h.found).length;
   $("coNote").innerHTML = c.custom
-    ? `ตั้งค่าเอง: ${fmt(c.daily)} ชิ้น/วัน · กำลังคัด ${c.capPct ?? 100}% ของงาน · ตำแหน่งศูนย์แบบ ${esc(companyOf(netOf(c)).name)} · <button id="coEdit">แก้ไขหรือลบ</button>`
+    ? `ตั้งค่าเอง: ${fmt(c.daily)} ชิ้น/วัน · กำลังคัด ${c.capPct ?? 100}% ของงาน · ${c.hubs?.length ? `ศูนย์ ${c.hubs.length} แห่งที่วางเอง` : `ตำแหน่งศูนย์แบบ ${esc(companyOf(netOf(c)).name)}`} · <button id="coEdit">แก้ไขหรือลบ</button>`
     : `${c.basis}${c.src.length ? " · " + c.src.map(link).join(", ") : ""}<br>` +
       `ศูนย์คัดแยก ${HUBS.length} แห่ง: พบที่ตั้งจากแหล่งเปิดเผย ${found} แห่ง${found < HUBS.length ? ` · ตำแหน่งสมมติหรือยังไม่ยืนยัน ${HUBS.length - found} แห่ง` : ""} · <button id="coHubs">ดูที่มาของแต่ละศูนย์</button>`;
   $("caseName").textContent = ` · ข้อมูล ${c.name}`;
@@ -1465,49 +1660,160 @@ function showNetwork() {
     `<td>${esc(h.full)}${h.reported ? `<small>รายงานว่ารับได้ ${h.reported}</small>` : ""}</td>` +
     `<td>${h.found ? h.seen : `<span class="warnc">${h.src.length ? "ตำแหน่งยังไม่ยืนยัน" : "ตำแหน่งสมมติ"}</span> ${h.seen}`}${h.src.length ? `<small>${h.src.map(link).join(", ")}</small>` : ""}</td></tr>`).join("");
   modal(`ศูนย์คัดแยกของ ${c.custom ? c.name : co.name}`,
-    (c.custom ? `<p class="lead">บริษัทนี้ใช้ตำแหน่งศูนย์แบบ ${esc(co.name)} ที่มาด้านล่างเป็นของ ${esc(co.name)}</p>` : "") +
+    (c.hubs?.length ? `<p class="lead">ศูนย์ทั้งหมดของบริษัทนี้วางเองบนแผนที่ แต่ละศูนย์ใช้ถนนจากเมืองบนเส้นทางหลักที่ใกล้ที่สุด</p>`
+      : c.custom ? `<p class="lead">บริษัทนี้ใช้ตำแหน่งศูนย์แบบ ${esc(co.name)} ที่มาด้านล่างเป็นของ ${esc(co.name)}</p>` : "") +
     `<p>ตำแหน่งบนแผนที่เป็นระดับเมือง ไม่ใช่ที่อยู่ของศูนย์ ศูนย์ที่มีที่มาพบในข่าว เอกสารบริษัทหรือนักวิเคราะห์ ประกาศรับสมัครงาน ไดเรกทอรี หรือโพสต์ติดตามพัสดุของลูกค้า บางแหล่งเก่าหรือเป็นข้อมูลจากผู้ใช้ทั่วไป จึงอาจไม่ตรงกับปัจจุบัน ศูนย์ที่หาที่ตั้งไม่พบวางไว้ที่เมืองหลักของภาค และแสดงเป็นวงประบนแผนที่</p>` +
     `<div class="scroll"><table class="hubsrc"><thead><tr><th>ศูนย์</th><th>ชื่อเต็ม</th><th>ที่มาของตำแหน่ง</th></tr></thead><tbody>${rows}</tbody></table></div>` +
     `<p class="note">กำลังคัด ประตูโหลด ตารางรถ และจำนวนรถของทุกศูนย์เป็นค่าที่เดโมคำนวณเองจากตำแหน่งศูนย์และจำนวนประชากร ไม่ใช่ตัวเลขของบริษัท</p>`);
 }
 
 function companyForm(edit) {
-  const from = edit || companyOf(S.company);
+  const base = edit || companyOf(S.company);
   const capPct = edit?.capPct ?? 100;
-  const net0 = netOf(edit || companyOf(S.company));
+  const startNet = edit?.hubs?.length ? "own" : COMPANIES.some((x) => x.id === netOf(base)) ? netOf(base) : "flash";
+  // the hubs being placed; picking "own" the first time starts from the carrier layout shown before
+  let own = edit?.hubs?.length ? edit.hubs.map((h) => ({ ...h })) : null, ownMain = edit?.main || null;
+  let lastLayout = startNet === "own" ? "flash" : startNet, ownMap = null, ownLayer = null, fresh = null, capsFor = null;
   modal(edit ? `แก้ไข ${edit.name}` : "เพิ่มบริษัทขนส่ง",
-    `<p class="lead">ใส่ตัวเลขของบริษัทคุณ แล้ว LoadNext จะจำลองเครือข่ายตามนี้ ช่องกำลังคัดรายศูนย์ที่เว้นว่างไว้ ระบบจะคิดให้จากปริมาณพัสดุ</p>` +
+    `<p class="lead">ใส่ตัวเลขและตำแหน่งศูนย์ของบริษัทคุณ แล้ว LoadNext จะจำลองเครือข่ายตามนี้</p>` +
     `<form class="form" id="coForm" novalidate>` +
     `<label>ชื่อบริษัท<input id="fName" maxlength="30" autocomplete="off" placeholder="เช่น บริษัทของฉัน" value="${edit ? esc(edit.name) : ""}"></label>` +
-    `<label>ตำแหน่งศูนย์<select id="fNet">${COMPANIES.map((x) => `<option value="${x.id}"${x.id === net0 ? " selected" : ""}>แบบ ${esc(x.name)} (${NETWORKS[x.id].hubs.length} ศูนย์)</option>`).join("")}</select><small>ใช้ที่ตั้งศูนย์ของบริษัทนี้เป็นแบบ</small></label>` +
-    `<label>พัสดุต่อวัน (ชิ้น)<input id="fDaily" type="number" inputmode="numeric" min="50000" max="20000000" step="10000" value="${from.daily}"><small>คืนหนึ่งจำลองราวหนึ่งในสามของยอดนี้</small></label>` +
+    `<label>ตำแหน่งศูนย์<select id="fNet"><option value="own"${startNet === "own" ? " selected" : ""}>วางศูนย์เองบนแผนที่</option>` +
+    COMPANIES.map((x) => `<option value="${x.id}"${x.id === startNet ? " selected" : ""}>ใช้แบบ ${esc(x.name)} (${NETWORKS[x.id].hubs.length} ศูนย์)</option>`).join("") +
+    `</select><small id="fNetHint"></small></label>` +
+    `<div class="ownhubs" id="fOwn" hidden><div class="ownmap" id="ownMap" aria-label="แผนที่สำหรับวางศูนย์"></div>` +
+    `<div class="ownadd"><select id="ownTown" aria-label="เลือกเมืองหรือจังหวัดที่จะวางศูนย์"></select><button type="button" class="secondary" id="ownAdd">+ เพิ่มศูนย์</button>` +
+    `<button type="button" class="linkish" id="ownClear">เหลือแค่ศูนย์หลัก</button></div><p class="ownmsg" id="ownMsg" role="status"></p><ol class="ownlist" id="ownList"></ol></div>` +
+    `<label>พัสดุต่อวัน (ชิ้น)<input id="fDaily" type="number" inputmode="numeric" min="50000" max="20000000" step="10000" value="${base.daily}"><small>คืนหนึ่งจำลองราวหนึ่งในสามของยอดนี้</small></label>` +
     `<label>กำลังคัดเทียบกับงาน <b id="fCapOut">${capPct}%</b><input id="fCap" type="range" min="60" max="160" step="5" value="${capPct}"><small>100% = ตึงพอ ๆ กับค่าตั้งต้นของเดโม ต่ำกว่านี้ศูนย์จะคัดไม่ค่อยทัน สูงกว่านี้มีกำลังเหลือ</small></label>` +
     `<label>รถสำรอง (% ของรถประจำ)<input id="fSpare" type="number" inputmode="numeric" min="0" max="60" step="1" value="${edit?.spare ?? 12}"></label>` +
-    `<label>สีของบริษัท<input id="fColor" type="color" value="${/^#[0-9a-f]{6}$/i.test(edit?.color || "") ? edit.color : "#6045ed"}"><small>ใช้เป็นสีปุ่มของบริษัทนี้</small></label>` +
-    `<label>ชื่อศูนย์หลัก<input id="fMain" maxlength="20" autocomplete="off" value="${esc(edit?.mainName || "ศูนย์หลัก")}"><small>ศูนย์ที่ทุกภาคส่งของมารวมก่อนแยกออกไป</small></label>` +
+    `<label>สีของบริษัท<input id="fColor" type="color" value="${/^#[0-9a-f]{6}$/i.test(edit?.color || "") ? edit.color : "#6045ed"}"><small>ทั้งหน้าจะเปลี่ยนเป็นสีนี้เมื่อเลือกบริษัทนี้</small></label>` +
+    `<label id="fMainRow">ชื่อศูนย์หลัก<input id="fMain" maxlength="20" autocomplete="off" value="${esc(edit?.mainName || "ศูนย์หลัก")}"><small>ศูนย์ที่ทุกภาคส่งของมารวมก่อนแยกออกไป</small></label>` +
     `<details${edit?.cap && Object.keys(edit.cap).length ? " open" : ""}><summary>ตั้งกำลังคัดรายศูนย์เอง (กล่อง/ชม.)</summary><div class="caps" id="fCaps"></div></details><p class="err" id="fErr" role="alert"></p>` +
     `<div class="actions"><button class="primary" type="submit">${edit ? "บันทึกการแก้ไข" : "บันทึกและใช้บริษัทนี้"}</button>` +
     (edit ? `<button class="secondary" type="button" id="fDel">ลบบริษัทนี้</button>` : "") + `</div></form>`);
+  const isOwn = () => $("fNet").value === "own";
+  const netNow = () => (isOwn() ? (own?.length >= 2 ? registerOwn("own:draft", own, ownMain) : null) : $("fNet").value);
+  const say = (t) => ($("ownMsg").textContent = t);
   const hint = () => {
-    const daily = +$("fDaily").value || from.daily, pct = +$("fCap").value, net = $("fNet").value;
+    const daily = +$("fDaily").value || base.daily, pct = +$("fCap").value, net = netNow();
     $("fCapOut").textContent = `${pct}%`;
-    document.querySelectorAll("[data-cap]").forEach((el) => (el.placeholder = `อัตโนมัติ ${fmt(autoCap(el.dataset.cap, daily, pct, net))}`));
+    if (net) document.querySelectorAll("[data-cap]").forEach((el) => (el.placeholder = `อัตโนมัติ ${fmt(autoCap(el.dataset.cap, daily, pct, net))}`));
   };
-  // the per-hub boxes follow the layout picked; numbers typed for another layout are not carried over
+  // the per-hub boxes follow the hubs in use; numbers typed for another layout are not carried over
   const drawCaps = () => {
-    const net = $("fNet").value, keep = edit && netOf(edit) === net ? edit.cap || {} : {};
-    $("fCaps").innerHTML = NETWORKS[net].hubs.map((h) => `<label>${h.id === NETWORKS[net].main ? "ศูนย์หลัก" : h.name}` +
+    const mode = $("fNet").value, net = netNow();
+    const typed = capsFor === mode ? Object.fromEntries([...document.querySelectorAll("[data-cap]")].filter((el) => el.value).map((el) => [el.dataset.cap, el.value])) : null;
+    capsFor = mode;
+    const keep = typed || (edit && (edit.hubs?.length ? mode === "own" : netOf(edit) === mode) ? edit.cap || {} : {});
+    if (!net) { $("fCaps").innerHTML = `<p class="note">วางศูนย์อย่างน้อย 2 แห่งก่อน</p>`; return; }
+    const n = NETWORKS[net];
+    $("fCaps").innerHTML = n.hubs.map((h) => `<label>${h.id === n.main ? "ศูนย์หลัก" : esc(h.name)}` +
       `<input type="number" inputmode="numeric" min="500" max="500000" step="500" data-cap="${h.id}" value="${keep[h.id] || ""}"></label>`).join("");
     hint();
   };
+  function addHub(id, name) {
+    const there = own.find((h) => h.id === id);
+    if (there) { say(`${NODES[id].name}มีศูนย์${there.name}อยู่แล้ว`); return; }
+    if (own.length >= OWN_MAX) { say(`วางได้สูงสุด ${OWN_MAX} ศูนย์`); return; }
+    const h = { id, name: clean(name) || NODES[id].name };
+    own.push(h);
+    if (!ownMain) ownMain = id;
+    fresh = id;
+    say(`เพิ่มศูนย์${h.name}แล้ว${h.name !== NODES[id].name ? ` ใช้ถนนจาก${NODES[id].name}` : ""}`);
+    drawOwn();
+  }
+  function dropHub(id) {
+    if (id === ownMain) { say("ศูนย์หลักเอาออกไม่ได้ กด ☆ ที่ศูนย์อื่นเพื่อย้ายศูนย์หลักก่อน"); return; }
+    const h = own.find((x) => x.id === id);
+    own = own.filter((x) => x.id !== id);
+    say(`เอาศูนย์${h.name}ออกแล้ว`);
+    drawOwn();
+  }
+  function drawMarkers() {
+    if (!ownMap) return;
+    ownLayer.clearLayers();
+    const used = new Set(own.map((h) => h.id));
+    for (const [id, n] of Object.entries(NODES)) {
+      if (used.has(id)) continue;
+      ownLayer.addLayer(L.circleMarker([n.lat, n.lon], { radius: TOUCH ? 6 : 4.5, color: "#0e1310", weight: 1, fillColor: "#c9d1c6", fillOpacity: 1 })
+        .bindTooltip(`${n.name} · กดเพื่อวางศูนย์`, { direction: "top", className: "provtip" })
+        .on("click", (e) => { L.DomEvent.stop(e); addHub(id); }));
+    }
+    own.forEach((h, k) => {
+      const n = NODES[h.id], main = h.id === ownMain;
+      ownLayer.addLayer(L.marker([n.lat, n.lon], { zIndexOffset: main ? 1000 : 0, keyboard: false,
+        icon: L.divIcon({ className: `ohub${main ? " main" : ""}${h.id === fresh ? " fresh" : ""}`, iconSize: [22, 22], iconAnchor: [11, 11],
+          html: `<span>${main ? "★" : k + 1}</span>${main ? `<em>${esc(h.name)}</em>` : ""}` }) })
+        .bindTooltip(`${esc(h.name)}${main ? " · ศูนย์หลัก" : " · กดเพื่อเอาออก"}`, { direction: "top", className: "provtip", offset: [0, -8] })
+        .on("click", (e) => { L.DomEvent.stop(e); dropHub(h.id); }));
+    });
+  }
+  function drawOwn() {
+    // a hub too far from the main hub for a truck to get there overnight says so as it is placed
+    const far = new Set(own.length >= 2 ? design(registerOwn("own:draft", own, ownMain)).filter((h) => !h.main && !h.out.length).map((h) => h.id) : []);
+    $("ownList").innerHTML = own.map((h, k) => `<li data-id="${h.id}"${h.id === fresh ? ' class="fresh"' : ""}><b class="num${h.id === ownMain ? " main" : ""}">${h.id === ownMain ? "★" : k + 1}</b>` +
+      `<input value="${esc(h.name)}" maxlength="20" aria-label="ชื่อศูนย์ที่${NODES[h.id].name}"><small>${h.id === ownMain ? "ศูนย์หลัก · " : ""}${NODES[h.id].name}` +
+      `${far.has(h.id) ? '<span class="warnc"> · ไกลจากศูนย์หลักเกินส่งทันในคืนเดียว</span>' : ""}</small>` +
+      `<button type="button" class="star" aria-pressed="${h.id === ownMain}" title="ตั้งเป็นศูนย์หลัก" aria-label="ตั้ง${esc(h.name)}เป็นศูนย์หลัก">${h.id === ownMain ? "★" : "☆"}</button>` +
+      `<button type="button" class="del" title="เอาออก" aria-label="เอาศูนย์${esc(h.name)}ออก"${h.id === ownMain ? " disabled" : ""}>×</button></li>`).join("");
+    $("ownList").querySelectorAll("li").forEach((li) => {
+      const h = own.find((x) => x.id === li.dataset.id);
+      li.querySelector(".star").onclick = () => { ownMain = h.id; say(`ตั้ง${h.name}เป็นศูนย์หลักแล้ว`); drawOwn(); };
+      li.querySelector(".del").onclick = () => dropHub(h.id);
+      li.querySelector("input").oninput = (e) => { h.name = clean(e.target.value) || NODES[h.id].name; drawMarkers(); };
+      li.querySelector("input").onchange = drawCaps;
+    });
+    const used = new Set(own.map((h) => h.id));
+    const towns = Object.keys(NODES).filter((id) => !used.has(id)).sort((a, b) => NODES[a].name.localeCompare(NODES[b].name, "th"));
+    $("ownTown").innerHTML = `<option value="">เลือกเมืองหรือจังหวัด…</option><optgroup label="เมืองบนเส้นทางหลัก">${towns.map((id) => `<option value="${id}">${NODES[id].name}</option>`).join("")}</optgroup>` +
+      `<optgroup label="จังหวัด (วางที่เมืองที่ใกล้ที่สุด)">${[...PROV].sort(byThai).map((p) => `<option value="p:${p.iso}">${p.name}</option>`).join("")}</optgroup>`;
+    $("fErr").textContent = "";
+    drawMarkers();
+    drawCaps();
+    fresh = null;
+  }
+  function makeMap() {
+    if (!HAS_MAP || ownMap) return;
+    ownMap = L.map("ownMap", { zoomSnap: 0.25, minZoom: 4.5, maxZoom: 9, attributionControl: false, scrollWheelZoom: false, maxBounds: AREA });
+    ownMap.fitBounds(TH, { padding: [8, 8], animate: false });
+    L.polygon(PROV.flatMap((p) => shape(p.iso)), { color: "#5d6a61", weight: 0.6, fillColor: "var(--land)", fillOpacity: 1, interactive: false, smoothFactor: 0.8 }).addTo(ownMap);
+    for (const r of ROADS) L.polyline(LINE[r.id], { color: "#a3ada4", weight: 1.4, opacity: 0.5, interactive: false }).addTo(ownMap);
+    ownLayer = L.layerGroup().addTo(ownMap);
+    ownMap.on("click", (e) => {
+      const [id, d] = nearestTown({ lat: e.latlng.lat, lon: e.latlng.lng });
+      if (d > 120) { say("จุดนี้ไกลจากเมืองบนเส้นทางหลักเกิน 120 กม. ลองกดใกล้ถนน หรือเลือกจังหวัดจากรายการ"); return; }
+      addHub(id);
+    });
+    drawMarkers();
+  }
+  const showOwn = () => {
+    if (isOwn() && !own) { const n = NETWORKS[lastLayout]; own = n.hubs.map((h) => ({ id: h.id, name: h.name })); ownMain = n.main; }
+    if (!isOwn()) lastLayout = $("fNet").value;
+    $("fOwn").hidden = !isOwn();
+    $("fMainRow").hidden = isOwn();
+    $("fNetHint").textContent = isOwn()
+      ? "กดบนแผนที่หรือเลือกจังหวัดเพื่อเพิ่มศูนย์ · กดศูนย์บนแผนที่เพื่อเอาออก · ★ คือศูนย์หลักที่ทุกภาคส่งของมารวม"
+      : "ใช้ที่ตั้งศูนย์ของบริษัทนี้เป็นแบบ";
+    if (isOwn()) { drawOwn(); requestAnimationFrame(() => { makeMap(); ownMap?.invalidateSize(); }); }
+    else drawCaps();
+  };
+  $("ownAdd").onclick = () => {
+    const v = $("ownTown").value;
+    if (!v) { say("เลือกเมืองหรือจังหวัดก่อน"); $("ownTown").focus(); return; }
+    if (v.startsWith("p:")) { const p = PROVBY[v.slice(2)]; addHub(nearestTown(p)[0], p.name); }
+    else addHub(v);
+  };
+  $("ownClear").onclick = () => { own = own.filter((h) => h.id === ownMain); say("เหลือแค่ศูนย์หลัก กดบนแผนที่เพื่อวางศูนย์ภูมิภาค"); drawOwn(); };
   $("fDaily").oninput = $("fCap").oninput = hint;
-  $("fNet").onchange = drawCaps;
-  drawCaps();
+  $("fNet").onchange = showOwn;
+  showOwn();
   const fail = (msg, id) => { $("fErr").textContent = msg; $(id)?.focus(); };
   $("coForm").onsubmit = (e) => {
     e.preventDefault();
-    const name = $("fName").value.trim(), daily = Math.round(+$("fDaily").value), spare = +$("fSpare").value;
+    const name = clean($("fName").value).slice(0, 30), daily = Math.round(+$("fDaily").value), spare = +$("fSpare").value;
     if (!name) return fail("ใส่ชื่อบริษัทก่อน", "fName");
+    if (isOwn() && own.length < 2) return fail("วางศูนย์อย่างน้อย 2 แห่ง: ศูนย์หลัก 1 แห่งกับศูนย์ภูมิภาค", "ownTown");
     if (!(daily >= 50000 && daily <= 20000000)) return fail("พัสดุต่อวันต้องอยู่ระหว่าง 50,000 ถึง 20,000,000 ชิ้น", "fDaily");
     if (!(spare >= 0 && spare <= 60)) return fail("รถสำรองต้องอยู่ระหว่าง 0 ถึง 60%", "fSpare");
     const cap = {};
@@ -1517,12 +1823,12 @@ function companyForm(edit) {
       if (!(n >= 500 && n <= 500000)) { $("fErr").textContent = "กำลังคัดรายศูนย์ต้องอยู่ระหว่าง 500 ถึง 500,000 กล่อง/ชม."; el.focus(); return; }
       cap[el.dataset.cap] = n;
     }
-    const c = { id: edit ? edit.id : "c" + Date.now().toString(36), name, daily, capPct: +$("fCap").value, spare, cap,
-      mainName: $("fMain").value.trim() || "ศูนย์หลัก", net: $("fNet").value, color: $("fColor").value, custom: true };
+    const c = { id: edit ? edit.id : "c" + Date.now().toString(36), name, daily, capPct: +$("fCap").value, spare, cap, color: $("fColor").value, custom: true,
+      ...(isOwn() ? { hubs: own.map((h) => ({ id: h.id, name: clean(h.name) || NODES[h.id].name })), main: ownMain } : { net: $("fNet").value, mainName: clean($("fMain").value) || "ศูนย์หลัก" }) };
     saved = edit ? saved.map((x) => (x.id === c.id ? c : x)) : [...saved, c];
     const kept = store.set(STORE, saved);
     $("modal").close();
-    useCompany(c.id, () => (kept ? `บันทึก ${c.name} แล้ว · คืนนี้ ${fmt(S.input)} กล่อง` : `ใช้ ${c.name} แล้ว · หน้านี้เก็บข้อมูลในเครื่องไม่ได้ บริษัทนี้จะหายเมื่อปิดหน้า`));
+    useCompany(c.id, () => (kept ? `บันทึก ${c.name} แล้ว · ${c.hubs ? `${c.hubs.length} ศูนย์ · ` : ""}คืนนี้ ${fmt(S.input)} กล่อง` : `ใช้ ${c.name} แล้ว · หน้านี้เก็บข้อมูลในเครื่องไม่ได้ บริษัทนี้จะหายเมื่อปิดหน้า`));
   };
   if ($("fDel")) $("fDel").onclick = (e) => {
     // ask once more on the same button before deleting
@@ -1556,6 +1862,7 @@ const scenarioNames = () => {
 };
 
 function recompute() {
+  S.bump = true;
   S.scn = scenario();
   S.none = simulate(S.scn, {});
   S.applied = null;
@@ -1645,11 +1952,12 @@ function areaEvents(p) {
 // ---------- the map ----------
 const HAS_MAP = typeof window.L !== "undefined";
 const TH = HAS_MAP ? L.latLngBounds([5.6, 97.3], [20.5, 105.7]) : null;
-const TOKEN = { line: "#f0ce47", detour: "#f49454", move: "#59cca0" };
+// trunk routes take the company's colour; detours stay light blue, a colour no carrier here uses
+const TOKEN = { line: "var(--route)", detour: "#8ec5ff", move: "#59cca0" };
 let map = null, tiles = false;
 const AREA = [[-4, 86], [36, 117]];
 const levels = {};
-const LAND = "#37423d";
+const LAND = "var(--land)";
 const TOUCH = matchMedia("(pointer: coarse)").matches, HOVER = matchMedia("(hover: hover)").matches;
 const hubMarker = {}, roadLayer = {}, provLayer = {}, trucks = new Map();
 let lastI = null, animId = 0;
@@ -1674,7 +1982,7 @@ function initMap() {
     const layer = L.polygon(shape(p.iso), { pane: "provinces", ...provStyle(p, 0), smoothFactor: 0.6 });
     if (HOVER) {
       layer.bindTooltip(p.name, { sticky: true, direction: "top", offset: [0, -8], className: "provtip" });
-      layer.on("mouseover", () => layer.setStyle({ color: "#f5d34a", weight: Math.max(2, provStyle(p, levels[p.hub] || 0).weight), opacity: 1 }));
+      layer.on("mouseover", () => layer.setStyle({ color: "var(--brand)", weight: Math.max(2, provStyle(p, levels[p.hub] || 0).weight), opacity: 1 }));
       layer.on("mouseout", () => layer.setStyle(provStyle(p, levels[p.hub] || 0)));
     }
     layer.on("click", (e) => { layer.closeTooltip(); provPopup(p, e.latlng); });
@@ -1908,8 +2216,8 @@ function provStyle(p, level) {
   const sel = S.area === p.iso, zone = S.area && PROVBY[S.area].hub === p.hub;
   const style = { fillColor: shades[level], fillOpacity: level ? (tiles ? 0.16 : 0.24) : 0,
     color: tiles ? "#819288" : "#707c71", weight: tiles ? 0.8 : 1, opacity: tiles ? 0.55 : 1 };
-  if (zone) Object.assign(style, { color: "#c4b65e", weight: 1.6, opacity: 1 });
-  if (sel) Object.assign(style, { color: "#f5d34a", weight: 3, opacity: 1 });
+  if (zone) Object.assign(style, { color: "var(--zone)", weight: 1.6, opacity: 1 });
+  if (sel) Object.assign(style, { color: "var(--brand)", weight: 3, opacity: 1 });
   return style;
 }
 
@@ -2075,13 +2383,36 @@ function drawMetrics() {
   const detours = ROUNDS.filter((x) => r.rounds[x.id].detour > 0).length;
   const saved = S.applied ? S.none.delayed - r.delayed : 0;
   const data = [
-    ["box", "พัสดุรอคัดในเครือข่าย", fmt(backlog[k]), `ทั้งคืน ${fmt(S.input)} กล่อง`, "#6347ef", "#efebff", backlog],
-    ["check", "คาดว่าส่งทันทั้งคืน", okPct.toFixed(1) + "%", `${fmt(r.onTime)} กล่อง`, "#089d7b", "#e0f9f1", r.onTimeAt],
-    ["alert", "เสี่ยงล่าช้าทั้งคืน", fmt(r.delayed), S.applied && saved > 0.5 ? `น้อยกว่าแผนเดิม ${fmt(saved)} กล่อง` : `ถึง ${clock(T)} ตกรอบแล้ว ${fmt(r.lostAt[k])}`, "#ee5266", "#ffeaed", r.lostAt],
-    ["hub", "ศูนย์เกินกำลังตอนนี้", `${hot[k]} <span style="font-size:19px;color:#73809a;font-weight:500">/ ${HUBS.length}</span>`, `ถนนปิด ${closedNow} สาย · รถอ้อม ${detours} เที่ยว`, "#ed9215", "#fff1de", hot],
+    ["box", "พัสดุรอคัดในเครือข่าย", backlog[k], "n", "", `ทั้งคืน ${fmt(S.input)} กล่อง`, "#6347ef", "#efebff", backlog],
+    ["check", "คาดว่าส่งทันทั้งคืน", okPct, "pct", "", `${fmt(r.onTime)} กล่อง`, "#089d7b", "#e0f9f1", r.onTimeAt],
+    ["alert", "เสี่ยงล่าช้าทั้งคืน", r.delayed, "n", "", S.applied && saved > 0.5 ? `น้อยกว่าแผนเดิม ${fmt(saved)} กล่อง` : `ถึง ${clock(T)} ตกรอบแล้ว ${fmt(r.lostAt[k])}`, "#ee5266", "#ffeaed", r.lostAt],
+    ["hub", "ศูนย์เกินกำลังตอนนี้", hot[k], "n", `<span style="font-size:19px;color:#73809a;font-weight:500;margin-left:7px">/ ${HUBS.length}</span>`, `ถนนปิด ${closedNow} สาย · รถอ้อม ${detours} เที่ยว`, "#ed9215", "#fff1de", hot],
   ];
-  $("metrics").innerHTML = data.map(([ico, title, value, sub, color, tint, series], j) =>
-    `<div class="metric${j === 2 && r.delayed >= 0.5 ? " has-risk" : ""}" style="--color:${color};--tint:${tint}"><div class="metricTitle">${icon(ico)}${title}</div><strong>${value}</strong><small>${sub}</small>${line(series, color, j)}</div>`).join("");
+  $("metrics").innerHTML = data.map(([ico, title, n, f, after, sub, color, tint, series], j) =>
+    `<div class="metric${j === 2 && r.delayed >= 0.5 ? " has-risk" : ""}" style="--color:${color};--tint:${tint}"><div class="metricTitle">${icon(ico)}${title}</div><strong data-n="${n}" data-f="${f}">${fmtAs(f, n)}${after}</strong><small>${sub}</small>${line(series, color, j)}</div>`).join("");
+  countUp();
+}
+// after the user changes something (an event, a plan, a company), the four figures count from the
+// old value to the new one, so the eye sees what moved and by how much
+const fmtAs = (f, v) => (f === "pct" ? v.toFixed(1) + "%" : fmt(v));
+const shown = [];
+function countUp() {
+  const els = [...document.querySelectorAll("#metrics strong[data-n]")];
+  const to = els.map((el) => +el.dataset.n), from = els.map((el, j) => shown[j] ?? to[j]);
+  els.forEach((el, j) => (shown[j] = to[j]));
+  const go = S.bump && !reduced && to.some((v, j) => Math.abs(v - from[j]) >= 0.05);
+  S.bump = false;
+  if (!go) return;
+  const t0 = performance.now() + (S.bumpDelay || 0), dur = 800;
+  S.bumpDelay = 0;
+  const step = (now) => {
+    if (!els[0].isConnected) return;
+    const p = Math.min(1, Math.max(0, (now - t0) / dur)), e = 1 - (1 - p) ** 3;
+    els.forEach((el, j) => (el.firstChild.nodeValue = fmtAs(el.dataset.f, from[j] + (to[j] - from[j]) * e)));
+    if (p < 1) requestAnimationFrame(step);
+  };
+  els.forEach((el, j) => (el.firstChild.nodeValue = fmtAs(el.dataset.f, from[j])));
+  requestAnimationFrame(step);
 }
 
 // ---------- hub table ----------
@@ -2176,6 +2507,7 @@ function toggleRoad(id) {
   else S.custom.push({ road: id, from, to: HORIZON });
   recompute();
   render();
+  tourDone("event");
   const diff = S.none.delayed - before;
   if (k >= 0) toast(`เปิด${roadLabel(ROAD[id])}แล้ว`);
   else {
@@ -2276,48 +2608,69 @@ function showHub(id) {
 
 // ---------- plans ----------
 function showPlans() {
+  tourDone("plans");
   modal("แผนรับมือคืนนี้", `<p>กำลังจำลอง 5 แผนตลอดทั้งคืน…</p>`);
   setTimeout(() => renderPlans((S.plans[S.goal] ||= makePlans(S.scn, S.goal))), 40);
 }
+// the plans screen leads with the answer (which plan, how many boxes it saves, what it costs) and
+// compares the five plans as bars; the reasoning and the step lists fold away for whoever asks
 function renderPlans(P) {
-  const none = P.none, best = P.list.find((o) => o.id === P.best);
-  const help = none.delayed - best.res.delayed;
-  let head;
-  if (none.delayed < 0.5) head = `<div class="highlight"><b>คืนนี้ไม่ต้องปรับอะไร</b><br>แผนเดิมส่งทันทุกกล่อง</div>`;
-  else if (P.best === "none") head = `<div class="highlight warn"><b>คงแผนเดิม</b><br>ไม่มีแผนไหนช่วยได้โดยไม่ทำให้พื้นที่อื่นแย่ลง ควรแจ้งลูกค้า ${fmt(none.delayed)} กล่องว่าจะได้ของช้า</div>`;
-  else head = `<div class="highlight"><b>แนะนำ${best.name}</b><br>ส่งทันเพิ่ม ${fmt(help)} กล่อง (${Math.round((100 * help) / none.delayed)}%) · จ่ายเพิ่ม ฿${fmt(best.res.cost)}` +
-    (best.res.delayed > 0.5 ? `<br>อีก ${fmt(best.res.delayed)} กล่องแก้ไม่ทันคืนนี้ ควรแจ้งลูกค้าล่วงหน้า` : "") + `</div>`;
+  const none = P.none, best = P.list.find((o) => o.id === P.best), main = HUB[NET.main].name;
+  const tag = (id) => PLAN_TAG[id].replaceAll("{main}", main);
+  let verdict;
+  if (none.delayed < 0.5) verdict = `<div class="verdict ok"><div class="v-name"><small>คืนนี้</small><b>ไม่ต้องปรับอะไร</b><span>แผนเดิมส่งทันทุกกล่อง</span></div></div>`;
+  else if (P.best === "none") verdict = `<div class="verdict warn"><div class="v-name"><small>คำแนะนำ</small><b>คงแผนเดิม</b><span>ทุกแผนทำให้พื้นที่อื่นแย่ลง</span></div>` +
+    `<div class="v-num"><small>แจ้งลูกค้าว่าช้า</small><strong>${fmt(none.delayed)}</strong><span>กล่อง</span></div></div>`;
+  else verdict = `<div class="verdict"><div class="v-name"><small>แนะนำ</small><b>${best.name}</b><span>${tag(best.id)}</span></div>` +
+    `<div class="v-num"><small>กล่องล่าช้า</small><strong><s>${fmt(none.delayed)}</s> ${fmt(best.res.delayed)}</strong><span class="good">ส่งทันเพิ่ม ${fmt(none.delayed - best.res.delayed)}</span></div>` +
+    `<div class="v-num"><small>จ่ายเพิ่ม</small><strong>฿${fmt(best.res.cost)}</strong><span>ทั้งคืน</span></div>` +
+    `<button class="primary v-go" data-plan="${best.id}"${(S.applied?.id || "none") === best.id ? " disabled" : ""}>${(S.applied?.id || "none") === best.id ? "ใช้อยู่" : "ใช้แผนนี้"}</button></div>`;
   const order = [...new Set(["none", P.best, ...ORDER.filter((id) => id !== "none")])];
-  const cards = order.map((id) => P.list.find((o) => o.id === id)).map((o) => {
-    const diff = none.delayed - o.res.delayed;
-    const harmText = o.harm.map((h) => `${HUB[h].name} +${fmt(o.res.byDest[h] - none.byDest[h])}`).join(", ");
-    const badges = (o.id === P.best ? '<span class="badge best">แนะนำ</span>' : "") +
-      (o.id === "none" ? "" : o.safe ? '<span class="badge ok">✓ ไม่มีพื้นที่ไหนแย่ลง</span>' : `<span class="badge harm">⚠ ${o.harm.length ? "บางพื้นที่แย่ลง" : "ล่าช้ารวมมากขึ้น"}</span>`);
+  const maxLate = Math.max(1, ...P.list.map((o) => o.res.delayed)), maxCost = Math.max(1, ...P.list.map((o) => o.res.cost));
+  const pct = (v, m) => (v < 0.5 ? 0 : Math.max(2, (100 * v) / m)).toFixed(1);
+  const rows = order.map((id) => P.list.find((o) => o.id === id)).map((o) => {
     const using = (S.applied?.id || "none") === o.id;
-    const change = o.id === "none" ? "" : Math.abs(diff) < 0.5 ? "<span>เท่าเดิม</span>" : `<span class="${diff > 0 ? "good" : "bad"}">${diff > 0 ? "ลด" : "เพิ่ม"} ${fmt(Math.abs(diff))}</span>`;
-    // name, the two numbers and the button on one row; what the plan does folds away
-    return `<article class="plan${o.id === P.best ? " best" : ""}${o.safe ? "" : " unsafe"}"><div class="plan-name"><b>${o.name}</b>${badges}</div>` +
-      `<div class="plan-num"><small>กล่องล่าช้า</small><strong>${fmt(o.res.delayed)}</strong>${change}</div><div class="plan-num"><small>จ่ายเพิ่ม</small><strong>฿${fmt(o.res.cost)}</strong></div>` +
-      `<div class="plan-select"><button class="${o.id === P.best ? "primary" : "secondary"}" data-plan="${o.id}"${using ? " disabled" : ""}>${using ? "ใช้อยู่" : "ใช้แผนนี้"}</button></div>` +
-      `<details class="plan-details"><summary>รายละเอียดแผน${o.actions.length && o.id !== "none" ? ` · ${o.actions.length} ขั้นตอน` : ""}</summary><p>${PLAN_INFO[o.id].replaceAll("{main}", HUB[NET.main].name)}</p>${o.actions.length ? `<ul><li>${o.actions.join("</li><li>")}</li></ul>` : ""}</details>` +
-      (o.harm.length ? `<p class="bad domino">ผลต่อพื้นที่อื่น: ${harmText} กล่องรอนานขึ้น</p>` : "") + "</article>";
+    const harm = o.harm.map((h) => `${HUB[h].name} +${fmt(o.res.byDest[h] - none.byDest[h])}`).join(", ");
+    const mark = o.id === "none" ? "" : o.safe ? `<em class="safe" title="ไม่มีพื้นที่ไหนแย่ลง">✓ ไม่กระทบที่อื่น</em>` : `<em class="risk">⚠ ${o.harm.length ? "กระทบที่อื่น" : "ช้ารวมมากขึ้น"}</em>`;
+    const steps = o.actions.length ? `<ul><li>${o.actions.join("</li><li>")}</li></ul>` : "";
+    return `<article class="prow${o.id === P.best ? " best" : ""}${using ? " using" : ""}">` +
+      `<button class="p-name" aria-expanded="false" aria-controls="pm-${o.id}">${icon(PLAN_ICON[o.id])}<span><b>${o.name}${o.id === P.best ? ' <i class="badge best">แนะนำ</i>' : ""}</b><small>${tag(o.id)}</small>${mark}</span></button>` +
+      `<div class="p-bar late" data-l="กล่องล่าช้า"><span><em style="width:${pct(o.res.delayed, maxLate)}%"></em></span><b>${fmt(o.res.delayed)}</b></div>` +
+      `<div class="p-bar cost" data-l="จ่ายเพิ่ม"><span><em style="width:${pct(o.res.cost, maxCost)}%"></em></span><b>฿${fmt(o.res.cost)}</b></div>` +
+      `<button class="${o.id === P.best ? "primary" : "secondary"} p-go" data-plan="${o.id}"${using ? " disabled" : ""}>${using ? "ใช้อยู่" : "ใช้"}</button>` +
+      `<div class="p-more" id="pm-${o.id}" hidden><p>${PLAN_INFO[o.id].replaceAll("{main}", main)}</p>${steps}` +
+      (o.harm.length ? `<p class="bad">ลูกค้าที่รอนานขึ้น: ${harm} กล่อง</p>` : "") + `</div></article>`;
   }).join("");
   modal("แผนรับมือคืนนี้",
-    `<p class="lead">${scenarioNames()} · ถ้าไม่ทำอะไร ของจะล่าช้า ${fmt(none.delayed)} จาก ${fmt(S.input)} กล่อง</p>` +
-    `<div class="goals" role="group" aria-label="เป้าหมาย">เน้น ${GOALS.map(([g, n]) => `<button class="goal" data-goal="${g}" aria-pressed="${g === S.goal}">${n}</button>`).join("")}</div>` +
-    `<p class="note" style="margin-top:2px">${GOAL_INFO[S.goal]}</p>` +
-    head + `<p class="note">แผนที่ทำให้ลูกค้าพื้นที่ใดรอนานกว่าเดิมเกิน 50 กล่อง จะไม่ถูกแนะนำ แม้ยอดล่าช้ารวมจะลดลง เพราะเป็นการย้ายปัญหาไปให้ลูกค้าอีกกลุ่ม</p>` + cards +
-    `<p class="note" style="margin-top:16px">ค่าใช้จ่ายเป็นค่าประมาณ: คนเสริม ${RATES.wage} บาท/ชม. · รถของศูนย์คิดค่าวิ่งตามระยะทาง · ถ้ารถสำรองไม่พอต้องเช่าเพิ่ม ${fmt(TRUCKS["6W"].rent)}–${fmt(TRUCKS.TR.rent)} บาท/คัน</p>`);
+    `<p class="p-scn">${scenarioNames()} · ${fmt(S.input)} กล่องทั้งคืน</p>` + verdict +
+    `<div class="goals" role="group" aria-label="เป้าหมาย">เน้น ${GOALS.map(([g, n]) => `<button class="goal" data-goal="${g}" aria-pressed="${g === S.goal}" title="${GOAL_INFO[g]}">${n}</button>`).join("")}</div>` +
+    `<div class="pcompare"><div class="p-head"><span>แผน</span><span>กล่องล่าช้า</span><span>จ่ายเพิ่ม</span><span></span></div>${rows}</div>` +
+    `<details class="p-how"><summary>วิธีคิดของ LoadNext</summary><ul>` +
+    `<li>จำลองทุกแผนตลอดทั้งคืนทีละ 10 นาที แล้วนับกล่องที่ไม่ทันรถส่งของรอบเช้า</li>` +
+    `<li>เป้าหมายที่เลือกตอนนี้: ${GOAL_INFO[S.goal]}</li>` +
+    `<li>แผนที่ทำให้ลูกค้าพื้นที่ใดรอนานกว่าเดิมเกิน 50 กล่อง จะไม่ถูกแนะนำ แม้ยอดรวมจะลดลง เพราะเป็นการย้ายปัญหาไปให้คนอื่น</li>` +
+    `<li>ค่าใช้จ่ายเป็นค่าประมาณ: คนเสริม ${RATES.wage} บาท/ชม. · รถของศูนย์คิดค่าวิ่งตามระยะทาง · ถ้ารถสำรองไม่พอต้องเช่าเพิ่ม ${fmt(TRUCKS["6W"].rent)}–${fmt(TRUCKS.TR.rent)} บาท/คัน</li></ul></details>`);
   document.querySelectorAll("[data-goal]").forEach((b) => (b.onclick = () => { S.goal = b.dataset.goal; showPlans(); }));
+  document.querySelectorAll(".p-name").forEach((b) => (b.onclick = () => {
+    const more = $(b.getAttribute("aria-controls")), open = more.hidden;
+    more.hidden = !open;
+    b.setAttribute("aria-expanded", open);
+  }));
   document.querySelectorAll("[data-plan]").forEach((b) => (b.onclick = () => {
     const o = P.list.find((x) => x.id === b.dataset.plan);
     S.applied = o.id === "none" ? null : { id: o.id, name: o.name, plan: o.plan };
     S.res = o.res;
+    S.bump = true;
     $("modal").close();
+    // the figures count down where the user can see them
+    const m = $("metrics").getBoundingClientRect();
+    if (m.bottom < 60 || m.top > innerHeight - 60) { $("metrics").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" }); S.bumpDelay = 450; }
     render(true);
     const diff = none.delayed - o.res.delayed;
     toast(o.id === "none" ? "กลับไปใช้แผนเดิม" : `ใช้${o.name}แล้ว · ${diff >= 0 ? `ส่งทันเพิ่ม ${fmt(diff)} กล่อง` : `ล่าช้าเพิ่ม ${fmt(-diff)} กล่อง`}${o.harm.length ? " · ระวังพื้นที่ที่แย่ลง" : ""}`);
+    tourDone("apply", diff);
   }));
+  if (tourAt === 3) tourShow();
 }
 
 // ---------- trucks and roads ----------
@@ -2457,6 +2810,77 @@ $("play").onclick = () => {
   timer = setInterval(() => { S.i++; render(); if (S.i >= S.view.to) stop(); }, 320);
 };
 
+// ---------- guided tour: four steps, each moving on when the user does it ----------
+const TOUR = [
+  { at: () => ".scenario", kind: "event", title: "เลือกเหตุการณ์", text: "ติ๊กเหตุการณ์ เช่น น้ำท่วมหรือรถเสีย หรือกดถนนบนแผนที่เพื่อปิด ตัวเลขด้านบนจะเปลี่ยนทันที" },
+  { at: () => ".timeline", kind: "time", title: "เล่นเวลา", text: "กดเล่นเวลาหรือลากแถบเวลา ดูรถวิ่งและศูนย์ที่เริ่มล้นบนแผนที่" },
+  { at: () => "#plans", kind: "plans", title: "หาแผนรับมือ", text: "LoadNext จำลอง 5 แผนตลอดทั้งคืน แล้วบอกว่าแผนไหนคุ้มที่สุด" },
+  { at: () => ($("modal").open ? ".verdict .v-go, .prow.best .p-go" : "#plans"), kind: "apply", title: "ใช้แผนแล้วดูผล", text: "กดใช้แผนที่แนะนำ แล้วดูกล่องล่าช้าบนหน้าหลักลดลง" },
+];
+const TOUR_KEY = "loadnext.tour";
+let tourAt = -1, tourGain = 0;
+function tourShow(scroll = false) {
+  document.querySelectorAll(".tour-target").forEach((el) => el.classList.remove("tour-target"));
+  const box = $("coach");
+  box.hidden = tourAt < 0;
+  if (tourAt < 0) return;
+  if (tourAt >= TOUR.length) {
+    box.innerHTML = `<div class="coach-dots">${TOUR.map(() => '<i class="done"></i>').join("")}<span>ครบ 4 ขั้น</span></div><b>เสร็จแล้ว</b>` +
+      `<p>${tourGain > 0.5 ? `แผนนี้ช่วยให้ส่งทันเพิ่ม ${fmt(tourGain)} กล่อง ` : ""}ลองเปลี่ยนบริษัท ปิดถนนบนแผนที่ หรือเพิ่มบริษัทของคุณเองต่อได้เลย</p>` +
+      `<div class="coach-btns"><button class="primary" id="tourEnd">จบทัวร์</button></div>`;
+    $("tourEnd").onclick = tourStop;
+    $("tourEnd").focus({ preventScroll: true });
+    $("metrics").classList.add("tour-target");
+    placeCoach();
+    return;
+  }
+  const st = TOUR[tourAt];
+  box.innerHTML = `<div class="coach-dots">${TOUR.map((_, k) => `<i class="${k < tourAt ? "done" : k === tourAt ? "now" : ""}"></i>`).join("")}<span>ขั้นที่ ${tourAt + 1} จาก ${TOUR.length}</span></div>` +
+    `<b>${st.title}</b><p>${st.text}</p><div class="coach-btns"><button class="secondary" id="tourSkip">ปิดทัวร์</button><button class="secondary" id="tourNext">ข้ามขั้นนี้</button></div>`;
+  $("tourSkip").onclick = tourStop;
+  $("tourNext").onclick = () => { tourAt++; tourShow(true); };
+  const el = document.querySelector(st.at());
+  if (el) {
+    el.classList.add("tour-target");
+    const b = el.getBoundingClientRect();
+    if (scroll && (b.top < 0 || b.bottom > innerHeight)) el.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "nearest" });
+  }
+  placeCoach();
+}
+// the card sits beside what it points at (left of it, else above, below, right), never on top of it
+function placeCoach() {
+  const box = $("coach");
+  Object.assign(box.style, { left: "", top: "", right: "", bottom: "" });
+  if (box.hidden || innerWidth <= 680) return;
+  const el = document.querySelector(".tour-target"), w = box.offsetWidth, h = box.offsetHeight, m = 14;
+  if (!el) return;
+  const r = el.getBoundingClientRect();
+  const cx = (x) => Math.min(innerWidth - w - 8, Math.max(8, x)), cy = (y) => Math.min(innerHeight - h - 8, Math.max(8, y));
+  const fits = ([x, y]) => x >= 8 && y >= 8 && x + w <= innerWidth - 8 && y + h <= innerHeight - 8;
+  const at = [[r.left - w - m, cy(r.top)], [cx(r.left), r.top - h - m], [cx(r.left), r.bottom + m], [r.right + m, cy(r.top)]].find(fits);
+  if (at) Object.assign(box.style, { left: at[0] + "px", top: at[1] + "px", right: "auto", bottom: "auto" });
+}
+let coachFrame = 0;
+const coachFollow = () => { cancelAnimationFrame(coachFrame); coachFrame = requestAnimationFrame(placeCoach); };
+addEventListener("scroll", coachFollow, { passive: true });
+addEventListener("resize", coachFollow);
+// a step done, or a later one done first, moves the tour past it
+function tourDone(kind, gain) {
+  if (tourAt < 0 || tourAt >= TOUR.length) return;
+  const k = TOUR.findIndex((t) => t.kind === kind);
+  if (k < tourAt) return;
+  if (kind === "apply") tourGain = gain || 0;
+  tourAt = k + 1;
+  if (kind === "plans") tourShow();
+  else setTimeout(() => tourShow(true), 500);
+}
+function tourStart(scroll = true) { tourAt = 0; tourGain = 0; store.set(TOUR_KEY, "seen"); tourShow(scroll); }
+function tourStop() { tourAt = -1; store.set(TOUR_KEY, "done"); tourShow(); }
+$("tourBtn").onclick = () => tourStart();
+$("choices").addEventListener("click", (e) => { if (e.target.closest(".choice")) tourDone("event"); });
+$("play").addEventListener("click", () => tourDone("time"));
+$("time").addEventListener("input", () => tourDone("time"));
+
 stop();
 applyCompany();
 placeNetwork();
@@ -2466,6 +2890,8 @@ drawCompanies();
 drawChoices();
 drawWindow();
 render(true);
+// the first visit opens the tour; after that it waits for the button
+if (!store.get(TOUR_KEY, "")) setTimeout(() => { if (tourAt < 0) tourStart(false); }, 900);
 
 })();
 </script>
