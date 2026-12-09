@@ -213,19 +213,24 @@ nav button.active:after{background:var(--brand-ink)}
 .netart .road,.netart .grid{fill:none;stroke:var(--route);stroke-opacity:.8;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.netart .grid{stroke:#8f9a90;stroke-opacity:.35;stroke-width:1.2}
 .netart .hubdot{fill:#d9dfd3}.netart .hubdot.main{fill:var(--brand)}.netart .hubdot.guess{fill:none;stroke:#d9dfd3;stroke-width:1.2;stroke-dasharray:2 2}
 
-/* the logo: a route through three hubs that spells N for Next, drawn in the company's colour on a
-   tile of its text colour. It redraws itself when the company changes. */
+/* the logo: a parcel box whose leading side is an arrow pointing on, so the next round leaves on
+   time. It is drawn in the company's colour on a tile of its text colour, and when the company
+   changes the box draws its edges, the side fills in and the arrow slides forward. */
 .brandmark{width:36px;height:36px}.brandmark svg{width:36px;height:36px;overflow:visible}
-.brandmark .tile{fill:var(--brand-ink)}.brandmark .route{fill:none;stroke:var(--brand);stroke-width:4.2;stroke-linecap:round;stroke-linejoin:round}
-.brandmark .stop{fill:var(--brand)}.brandmark .hubring{fill:var(--brand-ink);stroke:var(--brand);stroke-width:2.6}
-.brandmark.draw .route{stroke-dasharray:60;animation:draw .9s cubic-bezier(.3,0,.2,1) both}
-.brandmark.draw .hubring,.brandmark.draw .stop{animation:pop .45s cubic-bezier(.3,1.6,.5,1) both}
-.brandmark.draw circle:nth-of-type(2){animation-delay:.25s}.brandmark.draw circle:nth-of-type(3){animation-delay:.55s}
-.brandmark circle{transform-box:fill-box;transform-origin:center}
-@keyframes draw{from{stroke-dashoffset:60}to{stroke-dashoffset:0}}
+.brandmark .tile{fill:var(--brand-ink)}
+.brandmark .edge{fill:none;stroke:var(--brand);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.brandmark .face{fill:var(--brand);stroke:var(--brand);stroke-width:2.6;stroke-linejoin:round}
+.brandmark .arrow{fill:none;stroke:var(--brand-ink);stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+.brandmark .face,.brandmark .arrow{transform-box:fill-box;transform-origin:center}
+.brandmark.draw .edge{stroke-dasharray:40;animation:draw .6s cubic-bezier(.3,0,.2,1) both}
+.brandmark.draw .edge+.edge{animation-delay:.12s}
+.brandmark.draw .face{animation:pop .42s .38s cubic-bezier(.3,1.6,.5,1) both}
+.brandmark.draw .arrow{animation:nudge .45s .62s cubic-bezier(.16,.84,.3,1) both}
+@keyframes draw{from{stroke-dashoffset:40}to{stroke-dashoffset:0}}
+@keyframes nudge{from{opacity:0;transform:translateX(-5px)}}
 @keyframes pop{from{transform:scale(0)}}
 @media(max-width:680px){.brandmark,.brandmark svg{width:30px;height:30px}}
-@media(prefers-reduced-motion:reduce){.brandmark.draw .route,.brandmark.draw circle{animation:none}}
+@media(prefers-reduced-motion:reduce){.brandmark.draw .edge,.brandmark.draw .face,.brandmark.draw .arrow{animation:none}}
 
 /* ---------- plans: the answer first, then the five plans side by side as bars ---------- */
 #body .p-scn{font-size:14px;color:var(--soft);margin:0 0 10px}
@@ -373,7 +378,7 @@ nav button.active:after{background:var(--brand-ink)}
 </head>
 <body>
 <header><div class="wrap top">
-<div class="brand"><span class="brandmark" id="logoMark" aria-hidden="true"><svg viewBox="0 0 40 40"><rect class="tile" width="40" height="40" rx="10"/><path class="route" pathLength="60" d="M11.5 29V12.5l17 15V11m-4.5 4.5 4.5-4.5 4.5 4.5"/><circle class="stop" cx="11.5" cy="29" r="3.6"/><circle class="hubring" cx="11.5" cy="12.5" r="3.1"/><circle class="hubring" cx="28.5" cy="27.5" r="3.1"/></svg></span><span class="word">LoadNext</span><small>3.0</small></div>
+<div class="brand"><span class="brandmark" id="logoMark" aria-hidden="true"><svg viewBox="0 0 40 40"><rect class="tile" width="40" height="40" rx="10"/><path class="edge" pathLength="40" d="M9 14 20 8l11 6-11 6z"/><path class="edge" pathLength="40" d="M9 14v13l11 6V20"/><path class="face" d="M20 20l11-6v13l-11 6z"/><path class="arrow" d="M23.3 22.1 27.7 22.3 23.3 27.3"/></svg></span><span class="word">LoadNext</span><small>3.0</small></div>
 <nav><button class="active" id="home"><i data-icon="grid"></i><span class="full">ภาพรวมเครือข่าย</span><span class="short">ภาพรวม</span></button><button id="compare"><i data-icon="bars"></i>แผนรับมือ</button><button id="fleetNav"><i data-icon="truck"></i><span class="full">รถและเส้นทาง</span><span class="short">รถและถนน</span></button><button id="about"><i data-icon="info"></i><span class="full">รู้จัก LoadNext</span><span class="short">เกี่ยวกับ</span></button></nav>
 <span class="demo"><b></b> โหมดจำลอง<span class="case" id="caseName">&nbsp;· ข้อมูล Flash Express</span></span>
 </div></header>
@@ -1647,7 +1652,7 @@ function paintBrand(c, instant) {
   root.style.setProperty("--brand-ink", c.ink || inkOn(bg));
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", bg);
   if (instant) { root.offsetWidth; requestAnimationFrame(() => root.classList.remove("snap")); return; }
-  // the logo redraws its route in the new colour
+  // the logo redraws its parcel box in the new colour
   const mark = $("logoMark");
   mark.classList.remove("draw");
   mark.getBoundingClientRect();
